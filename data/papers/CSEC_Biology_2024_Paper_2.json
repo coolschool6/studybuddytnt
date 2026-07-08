@@ -1,0 +1,91 @@
+{
+  "id": "CSEC_Biology_2024_Paper_2",
+  "subject": "Biology",
+  "exam": "CSEC",
+  "year": "2024",
+  "paperType": "Paper 2",
+  "totalMarks": 100,
+  "timeAllowed": "2 hours",
+  "questions": [
+    {
+      "id": "CSEC_Biology_2024_P2_q1",
+      "paperId": "CSEC_Biology_2024_Paper_2",
+      "subject": "Biology",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION A",
+      "number": "1",
+      "text": "Describe the structure of a chloroplast and explain how it is adapted for photosynthesis.",
+      "marks": 8,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Biology_2024_P2_q2",
+      "paperId": "CSEC_Biology_2024_Paper_2",
+      "subject": "Biology",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION A",
+      "number": "2",
+      "text": "Draw a labelled diagram of a cross-section of a leaf showing the tissues involved in gaseous exchange.",
+      "marks": 6,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Biology_2024_P2_q3",
+      "paperId": "CSEC_Biology_2024_Paper_2",
+      "subject": "Biology",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION A",
+      "number": "3",
+      "text": "Explain the role of enzymes in the human digestive system. Include specific examples of enzymes and their substrates.",
+      "marks": 10,
+      "type": "essay"
+    },
+    {
+      "id": "CSEC_Biology_2024_P2_q4",
+      "paperId": "CSEC_Biology_2024_Paper_2",
+      "subject": "Biology",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION B",
+      "number": "4",
+      "text": "Describe the process of mitosis and explain its importance in growth and repair.",
+      "marks": 8,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Biology_2024_P2_q5",
+      "paperId": "CSEC_Biology_2024_Paper_2",
+      "subject": "Biology",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION B",
+      "number": "5",
+      "text": "Discuss the impact of deforestation on the carbon cycle and biodiversity.",
+      "marks": 10,
+      "type": "essay"
+    },
+    {
+      "id": "CSEC_Biology_2024_P2_q6",
+      "paperId": "CSEC_Biology_2024_Paper_2",
+      "subject": "Biology",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION B",
+      "number": "6",
+      "text": "In a population of 500 plants, 300 have red flowers (RR or Rr) and 200 have white flowers (rr). Calculate the frequency of the recessive allele using the Hardy-Weinberg equation.",
+      "marks": 6,
+      "type": "short-answer"
+    }
+  ],
+  "sourceFile": "past-papers/CSEC_Biology/CSEC_Biology_2024_P2.pdf",
+  "parsedAt": "2026-07-08T22:32:23.921Z"
+}

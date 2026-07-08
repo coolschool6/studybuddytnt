@@ -1,0 +1,91 @@
+{
+  "id": "CAPE_Economics_2024_Unit1_Paper2",
+  "subject": "Economics",
+  "exam": "CAPE",
+  "year": "2024",
+  "paperType": "Unit 1 Paper 2",
+  "totalMarks": 90,
+  "timeAllowed": "2 hours 30 minutes",
+  "questions": [
+    {
+      "id": "CAPE_Econ_2024_U1P2_q1",
+      "paperId": "CAPE_Economics_2024_Unit1_Paper2",
+      "subject": "Economics",
+      "exam": "CAPE",
+      "year": "2024",
+      "paperType": "Unit 1 Paper 2",
+      "section": "MODULE 1",
+      "number": "1",
+      "text": "Distinguish between 'scarcity' and 'choice' in economics. Use a production possibilities frontier (PPF) diagram to illustrate the concept of opportunity cost.",
+      "marks": 10,
+      "type": "structured"
+    },
+    {
+      "id": "CAPE_Econ_2024_U1P2_q2",
+      "paperId": "CAPE_Economics_2024_Unit1_Paper2",
+      "subject": "Economics",
+      "exam": "CAPE",
+      "year": "2024",
+      "paperType": "Unit 1 Paper 2",
+      "section": "MODULE 1",
+      "number": "2",
+      "text": "Using supply and demand analysis, explain how a government-imposed price ceiling below equilibrium leads to a shortage. Use a diagram to support your answer.",
+      "marks": 12,
+      "type": "structured"
+    },
+    {
+      "id": "CAPE_Econ_2024_U1P2_q3",
+      "paperId": "CAPE_Economics_2024_Unit1_Paper2",
+      "subject": "Economics",
+      "exam": "CAPE",
+      "year": "2024",
+      "paperType": "Unit 1 Paper 2",
+      "section": "MODULE 2",
+      "number": "3",
+      "text": "Calculate the GDP of a country using the expenditure approach given the following data: Consumption = $500M, Investment = $200M, Government Spending = $150M, Exports = $120M, Imports = $90M.",
+      "marks": 8,
+      "type": "short-answer"
+    },
+    {
+      "id": "CAPE_Econ_2024_U1P2_q4",
+      "paperId": "CAPE_Economics_2024_Unit1_Paper2",
+      "subject": "Economics",
+      "exam": "CAPE",
+      "year": "2024",
+      "paperType": "Unit 1 Paper 2",
+      "section": "MODULE 2",
+      "number": "4",
+      "text": "Discuss the main causes of inflation in small open economies like those in the Caribbean. Evaluate the effectiveness of monetary policy in controlling inflation.",
+      "marks": 15,
+      "type": "essay"
+    },
+    {
+      "id": "CAPE_Econ_2024_U1P2_q5",
+      "paperId": "CAPE_Economics_2024_Unit1_Paper2",
+      "subject": "Economics",
+      "exam": "CAPE",
+      "year": "2024",
+      "paperType": "Unit 1 Paper 2",
+      "section": "MODULE 3",
+      "number": "5",
+      "text": "Explain the difference between absolute advantage and comparative advantage. Using a numerical example, show how two countries can benefit from trade based on comparative advantage.",
+      "marks": 12,
+      "type": "structured"
+    },
+    {
+      "id": "CAPE_Econ_2024_U1P2_q6",
+      "paperId": "CAPE_Economics_2024_Unit1_Paper2",
+      "subject": "Economics",
+      "exam": "CAPE",
+      "year": "2024",
+      "paperType": "Unit 1 Paper 2",
+      "section": "MODULE 3",
+      "number": "6",
+      "text": "Evaluate the impact of CARICOM on trade and economic integration among Caribbean nations. Include both benefits and challenges.",
+      "marks": 10,
+      "type": "essay"
+    }
+  ],
+  "sourceFile": "past-papers/CAPE_Economics/CAPE_Economics_2024_U1_P2.pdf",
+  "parsedAt": "2026-07-08T22:32:23.921Z"
+}

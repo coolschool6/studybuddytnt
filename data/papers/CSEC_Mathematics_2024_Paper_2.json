@@ -1,0 +1,91 @@
+{
+  "id": "CSEC_Mathematics_2024_Paper_2",
+  "subject": "Mathematics",
+  "exam": "CSEC",
+  "year": "2024",
+  "paperType": "Paper 2",
+  "totalMarks": 100,
+  "timeAllowed": "2 hours 30 minutes",
+  "questions": [
+    {
+      "id": "CSEC_Maths_2024_P2_q1",
+      "paperId": "CSEC_Mathematics_2024_Paper_2",
+      "subject": "Mathematics",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION I",
+      "number": "1",
+      "text": "Simplify: (3x²y³)(2xy⁴) / (6x³y²)",
+      "marks": 4,
+      "type": "short-answer"
+    },
+    {
+      "id": "CSEC_Maths_2024_P2_q2",
+      "paperId": "CSEC_Mathematics_2024_Paper_2",
+      "subject": "Mathematics",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION I",
+      "number": "2",
+      "text": "Solve the simultaneous equations: 2x + 3y = 12 and 4x - y = 10",
+      "marks": 5,
+      "type": "short-answer"
+    },
+    {
+      "id": "CSEC_Maths_2024_P2_q3",
+      "paperId": "CSEC_Mathematics_2024_Paper_2",
+      "subject": "Mathematics",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION I",
+      "number": "3",
+      "text": "The diagram shows a circle with centre O. AB is a diameter and C is a point on the circumference. If angle CAB = 35°, calculate angle ABC and give a reason for your answer.",
+      "marks": 6,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Maths_2024_P2_q4",
+      "paperId": "CSEC_Mathematics_2024_Paper_2",
+      "subject": "Mathematics",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION II",
+      "number": "4",
+      "text": "A company charges $15 per hour for labour plus a fixed call-out fee of $50. Write an expression for the total cost C for t hours of work. If a customer paid $155, how many hours of work were done?",
+      "marks": 5,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Maths_2024_P2_q5",
+      "paperId": "CSEC_Mathematics_2024_Paper_2",
+      "subject": "Mathematics",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION II",
+      "number": "5",
+      "text": "Using a ruler and compass only, construct a triangle ABC with AB = 8 cm, BC = 6 cm, and angle ABC = 60°. Measure and state the length of AC.",
+      "marks": 8,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Maths_2024_P2_q6",
+      "paperId": "CSEC_Mathematics_2024_Paper_2",
+      "subject": "Mathematics",
+      "exam": "CSEC",
+      "year": "2024",
+      "paperType": "Paper 2",
+      "section": "SECTION II",
+      "number": "6",
+      "text": "A bag contains 4 red balls, 3 blue balls, and 5 green balls. Two balls are drawn at random without replacement. Calculate the probability that both balls are the same colour.",
+      "marks": 6,
+      "type": "structured"
+    }
+  ],
+  "sourceFile": "past-papers/CSEC_Mathematics/CSEC_Mathematics_2024_P2.pdf",
+  "parsedAt": "2026-07-08T22:32:23.921Z"
+}

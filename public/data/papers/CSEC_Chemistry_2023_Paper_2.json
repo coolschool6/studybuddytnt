@@ -1,0 +1,91 @@
+{
+  "id": "CSEC_Chemistry_2023_Paper_2",
+  "subject": "Chemistry",
+  "exam": "CSEC",
+  "year": "2023",
+  "paperType": "Paper 2",
+  "totalMarks": 100,
+  "timeAllowed": "2 hours",
+  "questions": [
+    {
+      "id": "CSEC_Chem_2023_P2_q1",
+      "paperId": "CSEC_Chemistry_2023_Paper_2",
+      "subject": "Chemistry",
+      "exam": "CSEC",
+      "year": "2023",
+      "paperType": "Paper 2",
+      "section": "SECTION A",
+      "number": "1",
+      "text": "Define the term 'isotope' and give an example. Explain why isotopes of the same element have similar chemical properties but different physical properties.",
+      "marks": 6,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Chem_2023_P2_q2",
+      "paperId": "CSEC_Chemistry_2023_Paper_2",
+      "subject": "Chemistry",
+      "exam": "CSEC",
+      "year": "2023",
+      "paperType": "Paper 2",
+      "section": "SECTION A",
+      "number": "2",
+      "text": "Balance the following chemical equations:\n(a) Fe + O₂ → Fe₂O₃\n(b) CaCO₃ + HCl → CaCl₂ + CO₂ + H₂O\n(c) C₂H₅OH + O₂ → CO₂ + H₂O",
+      "marks": 6,
+      "type": "short-answer"
+    },
+    {
+      "id": "CSEC_Chem_2023_P2_q3",
+      "paperId": "CSEC_Chemistry_2023_Paper_2",
+      "subject": "Chemistry",
+      "exam": "CSEC",
+      "year": "2023",
+      "paperType": "Paper 2",
+      "section": "SECTION A",
+      "number": "3",
+      "text": "Describe how you would prepare a pure, dry sample of copper(II) sulfate crystals from copper(II) oxide and dilute sulfuric acid. Include the apparatus needed and the key steps.",
+      "marks": 8,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Chem_2023_P2_q4",
+      "paperId": "CSEC_Chemistry_2023_Paper_2",
+      "subject": "Chemistry",
+      "exam": "CSEC",
+      "year": "2023",
+      "paperType": "Paper 2",
+      "section": "SECTION B",
+      "number": "4",
+      "text": "Explain the trend in reactivity of Group I metals (Li, Na, K) as you go down the group. Include equations for their reactions with water.",
+      "marks": 7,
+      "type": "structured"
+    },
+    {
+      "id": "CSEC_Chem_2023_P2_q5",
+      "paperId": "CSEC_Chemistry_2023_Paper_2",
+      "subject": "Chemistry",
+      "exam": "CSEC",
+      "year": "2023",
+      "paperType": "Paper 2",
+      "section": "SECTION B",
+      "number": "5",
+      "text": "25.0 cm³ of 0.1 mol/dm³ hydrochloric acid was titrated with sodium hydroxide solution. The average titre was 22.5 cm³. Calculate the concentration of the sodium hydroxide solution.",
+      "marks": 6,
+      "type": "short-answer"
+    },
+    {
+      "id": "CSEC_Chem_2023_P2_q6",
+      "paperId": "CSEC_Chemistry_2023_Paper_2",
+      "subject": "Chemistry",
+      "exam": "CSEC",
+      "year": "2023",
+      "paperType": "Paper 2",
+      "section": "SECTION B",
+      "number": "6",
+      "text": "Discuss the environmental impact of the combustion of fossil fuels. Include the formation of acid rain and its effects on the Caribbean region.",
+      "marks": 8,
+      "type": "essay"
+    }
+  ],
+  "sourceFile": "past-papers/CSEC_Chemistry/CSEC_Chemistry_2023_P2.pdf",
+  "parsedAt": "2026-07-08T22:55:37.174Z"
+}
