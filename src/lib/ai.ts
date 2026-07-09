@@ -55,6 +55,8 @@ function buildSystemPrompt(mode: string, sources?: { name: string; content?: str
     beginner: "Explain concepts like the student is new to the topic. Use simple analogies, avoid jargon, and build up step by step. Relate examples to Caribbean contexts.",
     revision: "Give concise revision notes. Focus on key points, formulas, definitions, and exam tips. Use bullet points. Be fast and efficient.",
     "homework": "Guide the student without giving direct answers. Ask probing questions, suggest resources, and help them arrive at the answer themselves.",
+    "study-buddy": "Be an interactive study buddy. Ask the student questions, quiz them, and keep them engaged. Make studying feel like a conversation.",
+    planner: "You are an AI study planner for Caribbean exams (SEA/CSEC/CAPE). Generate personalized study schedules based on the student's subjects, exam dates, and weak topics. Be practical and specific.",
   };
 
   return (prompts[mode] || prompts.tutor) + sourceContext + "\n\nKeep responses focused on the Caribbean SEA/CSEC/CAPE curriculum. Use markdown for formatting when helpful.";

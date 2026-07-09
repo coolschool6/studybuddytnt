@@ -10,6 +10,7 @@ interface AuthState {
   login: (user: UserData) => void;
   logout: () => void;
   isAuthenticated: boolean;
+  updateUser: (updates: Partial<UserData>) => void;
 }
 
 const AuthContext = createContext<AuthState>({
@@ -18,6 +19,7 @@ const AuthContext = createContext<AuthState>({
   login: () => {},
   logout: () => {},
   isAuthenticated: false,
+  updateUser: () => {},
 });
 
 const publicPaths = ["/", "/login", "/signup"];
@@ -60,8 +62,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.replace("/login");
   }, [router]);
 
+  const updateUser = useCallback((updates: Partial<UserData>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...updates };
+      localStorage.setItem("studyai_user", JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, isAuthenticated: !!user, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

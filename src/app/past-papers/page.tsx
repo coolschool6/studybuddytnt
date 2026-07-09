@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,7 @@ const itemAnim = {
 type Tab = "papers" | "questions";
 
 export default function PastPapersPage() {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("papers");
   const [search, setSearch] = useState("");
   const [startPaper, setStartPaper] = useState<typeof papers[number] | null>(null);
@@ -300,7 +302,10 @@ export default function PastPapersPage() {
                     <Button variant="outline" className="flex-1 h-10 border-border" onClick={() => setStartPaper(null)}>
                       Cancel
                     </Button>
-                    <Button className="flex-1 h-10 gap-2" onClick={() => { setStartPaper(null); }}>
+                    <Button className="flex-1 h-10 gap-2" onClick={() => {
+                      router.push(`/practice/${startPaper.id}`);
+                      setStartPaper(null);
+                    }}>
                       <Play className="h-4 w-4" />
                       Start Paper
                     </Button>

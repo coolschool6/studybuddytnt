@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   User,
   Bell,
@@ -32,7 +33,7 @@ const tabs = [
 type TabId = (typeof tabs)[number]["id"];
 
 export default function SettingsPage() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
@@ -42,11 +43,27 @@ export default function SettingsPage() {
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [showAddSubject, setShowAddSubject] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState("");
 
   function handleSave() {
+    if (user) updateUser({ name, email });
     setSaved(true);
     toast("success", "Settings saved", "Your changes have been updated.");
     setTimeout(() => setSaved(false), 2000);
+  }
+
+  function addSubject() {
+    if (!newSubjectName.trim()) return;
+    const current = user?.subjects || [];
+    if (current.includes(newSubjectName.trim())) {
+      toast("warning", "Subject exists", "This subject is already in your list.");
+      return;
+    }
+    updateUser({ subjects: [...current, newSubjectName.trim()] });
+    setNewSubjectName("");
+    setShowAddSubject(false);
+    toast("success", "Subject added", `${newSubjectName.trim()} has been added to your list.`);
   }
 
   return (
@@ -192,7 +209,7 @@ export default function SettingsPage() {
                   <Badge variant="secondary" className="text-[10px] bg-green-500/10 text-green-400">Active</Badge>
                 </div>
               ))}
-              <Button variant="outline" className="w-full h-9 gap-2 border-border/50 text-sm mt-2">
+              <Button variant="outline" onClick={() => setShowAddSubject(true)} className="w-full h-9 gap-2 border-border/50 text-sm mt-2">
                 <BookOpen className="h-4 w-4" />
                 Add Subject
               </Button>
@@ -232,6 +249,31 @@ export default function SettingsPage() {
           </Card>
         )}
       </motion.div>
+
+      {/* Add Subject Dialog */}
+      <Dialog open={showAddSubject} onOpenChange={setShowAddSubject}>
+        <DialogContent className="border-border/50 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Add Subject</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Subject name</label>
+              <Input
+                placeholder="e.g. CSEC Physics"
+                value={newSubjectName}
+                onChange={(e) => setNewSubjectName(e.target.value)}
+                className="h-10"
+                onKeyDown={(e) => e.key === "Enter" && addSubject()}
+              />
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1 h-10" onClick={() => setShowAddSubject(false)}>Cancel</Button>
+              <Button onClick={addSubject} disabled={!newSubjectName.trim()} className="flex-1 h-10">Add</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

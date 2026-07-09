@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,9 +18,16 @@ import {
   Headphones,
   Sparkles,
   BrainCircuit,
+  Check,
+  Loader2,
 } from "lucide-react";
 
-const notebooks = [
+interface NotebookMeta {
+  id: string; name: string; exam: string; subject: string;
+  sources: number; lastActive: string; mastery: number; color: string;
+}
+
+const defaultNotebooks: NotebookMeta[] = [
   { id: "1", name: "CSEC Biology", exam: "CSEC", subject: "Biology", sources: 12, lastActive: "2 hours ago", mastery: 80, color: "green" },
   { id: "2", name: "CAPE Economics Unit 1", exam: "CAPE", subject: "Economics", sources: 8, lastActive: "1 day ago", mastery: 65, color: "purple" },
   { id: "3", name: "SEA Mathematics", exam: "SEA", subject: "Mathematics", sources: 5, lastActive: "3 days ago", mastery: 45, color: "orange" },
@@ -47,12 +54,48 @@ const itemAnim = {
 
 function NotebooksContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [search, setSearch] = useState("");
+  const [notebooks, setNotebooks] = useState<NotebookMeta[]>(() => {
+    if (typeof window === "undefined") return defaultNotebooks;
+    const stored = localStorage.getItem("studyai_notebooks");
+    return stored ? JSON.parse(stored) : defaultNotebooks;
+  });
+  const [newName, setNewName] = useState("");
+  const [newSubject, setNewSubject] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("studyai_notebooks", JSON.stringify(notebooks));
+  }, [notebooks]);
 
   useEffect(() => {
     const q = searchParams.get("q");
     if (q) setSearch(q);
   }, [searchParams]);
+
+  function createNotebook() {
+    if (!newName.trim()) return;
+    setCreating(true);
+    const id = Date.now().toString();
+    const newNb: NotebookMeta = {
+      id,
+      name: newName.trim(),
+      exam: newSubject.trim() ? "CSEC" : "CSEC",
+      subject: newSubject.trim() || "General",
+      sources: 0,
+      lastActive: "just now",
+      mastery: 0,
+      color: ["green", "purple", "orange", "blue", "yellow", "pink"][Math.floor(Math.random() * 6)],
+    };
+    setNotebooks((prev) => [newNb, ...prev]);
+    setDialogOpen(false);
+    setNewName("");
+    setNewSubject("");
+    setCreating(false);
+    router.push(`/notebooks/${id}`);
+  }
 
   const filtered = notebooks.filter((n) =>
     n.name.toLowerCase().includes(search.toLowerCase())
@@ -71,7 +114,7 @@ function NotebooksContent() {
             One workspace per subject. Upload, chat, create.
           </p>
         </div>
-        <Dialog>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger className="inline-flex items-center justify-center rounded-lg bg-primary text-primary-foreground h-9 gap-2 px-4 text-sm font-medium hover:bg-primary/90 transition-colors">
             <Plus className="h-4 w-4" />
             New Notebook
@@ -83,13 +126,25 @@ function NotebooksContent() {
             <div className="space-y-4 pt-2">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Notebook name</label>
-                <Input placeholder="e.g. CSEC Biology" className="h-10" />
+                <Input
+                  placeholder="e.g. CSEC Biology"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="h-10"
+                />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Subject</label>
-                <Input placeholder="e.g. Biology, Mathematics" className="h-10" />
+                <Input
+                  placeholder="e.g. Biology, Mathematics"
+                  value={newSubject}
+                  onChange={(e) => setNewSubject(e.target.value)}
+                  className="h-10"
+                />
               </div>
-              <Button className="w-full h-10">Create Notebook</Button>
+              <Button onClick={createNotebook} disabled={!newName.trim() || creating} className="w-full h-10">
+                {creating ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Creating...</> : <><Check className="mr-2 h-4 w-4" />Create Notebook</>}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>

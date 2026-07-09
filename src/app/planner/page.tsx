@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,9 +21,12 @@ import {
   Sparkles,
   ChevronRight,
   AlertTriangle,
+  Loader2,
 } from "lucide-react";
+import { chatWithAI } from "@/lib/ai";
+import { useToast } from "@/contexts/ToastContext";
 
-const todayTasks = [
+const defaultTasks = [
   { id: 1, subject: "CSEC Biology", task: "Review Photosynthesis notes", type: "reading", completed: true },
   { id: 2, subject: "CSEC Biology", task: "Complete Photosynthesis quiz", type: "quiz", completed: true },
   { id: 3, subject: "CSEC Mathematics", task: "Practice Algebra past paper questions", type: "practice", completed: false },
@@ -31,7 +35,7 @@ const todayTasks = [
   { id: 6, subject: "CAPE Economics", task: "Read Chapter 4: Market Structures", type: "reading", completed: false },
 ];
 
-const weekDays = [
+const defaultWeekDays = [
   { day: "Mon", hours: 1.5, full: true },
   { day: "Tue", hours: 1.0, full: true },
   { day: "Wed", hours: 2.0, full: true },
@@ -43,8 +47,52 @@ const weekDays = [
 
 export default function PlannerPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [todayTasks, setTodayTasks] = useState(defaultTasks);
+  const [weekDays, setWeekDays] = useState(defaultWeekDays);
+  const [regenerating, setRegenerating] = useState(false);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const completed = todayTasks.filter((t) => t.completed).length;
   const total = todayTasks.length;
+
+  function toggleTask(id: number) {
+    setTogglingId(id);
+    setTimeout(() => {
+      setTodayTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+      );
+      setTogglingId(null);
+    }, 200);
+  }
+
+  async function regeneratePlan() {
+    setRegenerating(true);
+    try {
+      const response = await chatWithAI(
+        [{ role: "user", text: "Create a one-week study plan with daily tasks for CSEC Biology, CSEC Mathematics, and CAPE Economics. Return exactly 6 tasks as a numbered list, one per line. Each line format: Subject|Task|type(reading/quiz/practice/podcast/flashcards)" }],
+        "planner"
+      );
+      const lines = response.split("\n").filter((l) => l.match(/^\d+\./));
+      if (lines.length > 0) {
+        const tasks = lines.slice(0, 6).map((line, i) => {
+          const parts = line.replace(/^\d+\.\s*/, "").split("|");
+          return {
+            id: Date.now() + i,
+            subject: parts[0]?.trim() || "CSEC Biology",
+            task: parts[1]?.trim() || "Review notes",
+            type: (parts[2]?.trim() as "reading" | "quiz" | "practice" | "podcast" | "flashcards") || "reading",
+            completed: false,
+          };
+        });
+        setTodayTasks(tasks);
+      }
+      toast("success", "Plan regenerated!", "New study schedule is ready.");
+    } catch {
+      toast("error", "Regeneration failed", "Could not generate plan. Using default tasks.");
+    } finally {
+      setRegenerating(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
@@ -56,9 +104,9 @@ export default function PlannerPage() {
               AI-optimized schedule based on your exams and progress
             </p>
           </div>
-          <Button className="h-9 gap-2">
-            <Calendar className="h-4 w-4" />
-            Regenerate Plan
+          <Button onClick={regeneratePlan} disabled={regenerating} className="h-9 gap-2">
+            {regenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4" />}
+            {regenerating ? "Regenerating..." : "Regenerate Plan"}
           </Button>
         </div>
       </motion.div>
@@ -101,11 +149,13 @@ export default function PlannerPage() {
                   onClick={() => router.push(notebookUrl)}
                   className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-muted/30 cursor-pointer"
                 >
-                  {t.completed ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0" />
-                  ) : (
-                    <Circle className="h-4 w-4 text-muted-foreground shrink-0" />
-                  )}
+                  <div onClick={(e) => { e.stopPropagation(); toggleTask(t.id); }}>
+                    {t.completed ? (
+                      <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0 cursor-pointer" />
+                    ) : (
+                      <Circle className="h-4 w-4 text-muted-foreground shrink-0 cursor-pointer" />
+                    )}
+                  </div>
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm ${t.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>
                       {t.task}

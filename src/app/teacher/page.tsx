@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Users,
   BookOpen,
@@ -18,6 +21,7 @@ import {
   Plus,
   GraduationCap,
 } from "lucide-react";
+import { useToast } from "@/contexts/ToastContext";
 
 const classes = [
   { id: 1, name: "CSEC Biology 2027", students: 28, avgMastery: 68, nextExam: "Jun 2027" },
@@ -40,6 +44,33 @@ const studentAlerts = [
 ];
 
 export default function TeacherPage() {
+  const { toast } = useToast();
+  const [showNewClass, setShowNewClass] = useState(false);
+  const [className, setClassName] = useState("");
+  const [classSubject, setClassSubject] = useState("");
+  const [classExam, setClassExam] = useState("CSEC");
+  const [classes, setClasses] = useState([
+    { id: 1, name: "CSEC Biology 2027", students: 28, avgMastery: 68, nextExam: "Jun 2027" },
+    { id: 2, name: "CSEC Mathematics 2027", students: 32, avgMastery: 55, nextExam: "Jun 2027" },
+    { id: 3, name: "CAPE Economics Unit 1", students: 15, avgMastery: 72, nextExam: "May 2027" },
+  ]);
+
+  function createClass() {
+    if (!className.trim()) return;
+    const newCls = {
+      id: Date.now(),
+      name: className.trim(),
+      students: 0,
+      avgMastery: 0,
+      nextExam: classExam === "CSEC" ? "Jun 2027" : "May 2027",
+    };
+    setClasses((prev) => [...prev, newCls]);
+    setClassName("");
+    setClassSubject("");
+    setShowNewClass(false);
+    toast("success", "Class created", `${newCls.name} has been added.`);
+  }
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -50,7 +81,7 @@ export default function TeacherPage() {
               Monitor classes, track student progress, and manage assignments
             </p>
           </div>
-          <Button className="h-9 gap-2">
+          <Button onClick={() => setShowNewClass(true)} className="h-9 gap-2">
             <Plus className="h-4 w-4" />
             New Class
           </Button>
@@ -157,6 +188,36 @@ export default function TeacherPage() {
           </Card>
         </div>
       </motion.div>
+      {/* New Class Dialog */}
+      <Dialog open={showNewClass} onOpenChange={setShowNewClass}>
+        <DialogContent className="border-border/50 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Create New Class</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Class name</label>
+              <Input value={className} onChange={(e) => setClassName(e.target.value)} placeholder="e.g. CSEC Biology 2028" className="h-10" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Subject</label>
+              <Input value={classSubject} onChange={(e) => setClassSubject(e.target.value)} placeholder="e.g. Biology" className="h-10" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Exam</label>
+              <select value={classExam} onChange={(e) => setClassExam(e.target.value)} className="h-10 w-full rounded-lg border border-border/50 bg-card px-3 text-sm text-foreground">
+                <option value="CSEC">CSEC</option>
+                <option value="CAPE">CAPE</option>
+                <option value="SEA">SEA</option>
+              </select>
+            </div>
+            <div className="flex gap-3 pt-1">
+              <Button variant="outline" className="flex-1 h-10" onClick={() => setShowNewClass(false)}>Cancel</Button>
+              <Button onClick={createClass} disabled={!className.trim()} className="flex-1 h-10">Create Class</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
