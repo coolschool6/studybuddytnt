@@ -193,7 +193,7 @@ export default function SettingsPage() {
               <CardTitle className="text-base">My Subjects</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {(user?.subjects?.length ? user.subjects : ["CSEC Biology", "CSEC Mathematics", "CSEC Chemistry", "CSEC English A", "CAPE Economics"]).map((s) => (
+              {(user?.subjects?.length ? user.subjects : []).map((s) => (
                 <div key={s} className="flex items-center justify-between rounded-lg border border-border/50 p-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
