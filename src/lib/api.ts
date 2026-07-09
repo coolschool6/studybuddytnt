@@ -42,18 +42,7 @@ export async function loginUser(data: {
   password: string;
 }): Promise<{ success: boolean; error?: string; user?: UserData }> {
   if (!SHEETS_ENABLED) {
-    console.log("Mock login:", data);
-    return {
-      success: true,
-      user: {
-        email: data.email,
-        name: "Student",
-        country: "Trinidad & Tobago",
-        exam: "CSEC",
-        subjects: ["Biology", "Mathematics"],
-        createdAt: new Date().toISOString(),
-      },
-    };
+    return { success: false, error: "Server not configured. Contact the administrator." };
   }
   try {
     const res = await callSheetsApi({ action: "login", ...data });

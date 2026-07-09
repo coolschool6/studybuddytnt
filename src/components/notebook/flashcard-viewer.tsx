@@ -24,9 +24,7 @@ export default function FlashcardViewer() {
           <Sparkles className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-foreground font-medium">No flashcards yet</p>
           <p className="text-xs text-muted-foreground mt-1">Generate flashcards from your uploaded materials</p>
-          <Button size="sm" className="mt-4 gap-1.5 text-xs" onClick={() => {
-            addFlashcard({ id: Date.now().toString(), front: "Sample: What is mitosis?", back: "Cell division for growth and repair.", confidence: 0, createdAt: new Date().toISOString() });
-          }}>
+          <Button size="sm" className="mt-4 gap-1.5 text-xs" disabled>
             <Sparkles className="h-3 w-3" /> Generate from Notes
           </Button>
         </div>

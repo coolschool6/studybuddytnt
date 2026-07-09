@@ -23,27 +23,7 @@ export default function PodcastPlayer() {
           <Headphones className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-foreground font-medium">No podcasts yet</p>
           <p className="text-xs text-muted-foreground mt-1">Generate audio overviews from your materials</p>
-          <Button size="sm" className="mt-4 gap-1.5 text-xs" onClick={() => {
-            addPodcast({
-              id: Date.now().toString(), title: "Cell Biology Overview", sourceFileId: "s1", duration: "8:45",
-              transcript: [
-                { time: "0:00", speaker: "Host 1", text: "Welcome to today's study session on Cell Biology." },
-                { time: "1:30", speaker: "Host 2", text: "Let's start by looking at the basic structure of a cell." },
-                { time: "3:45", speaker: "Host 1", text: "The cell membrane is the gatekeeper — it controls what enters and exits." },
-                { time: "5:20", speaker: "Host 2", text: "Inside the cell, we find organelles like mitochondria and chloroplasts." },
-                { time: "7:30", speaker: "Host 1", text: "To summarize: cells are the building blocks of life." },
-              ],
-              chapters: [
-                { time: "0:00", title: "Introduction" },
-                { time: "1:30", title: "Cell Structure" },
-                { time: "3:45", title: "Cell Membrane" },
-                { time: "5:20", title: "Organelles" },
-                { time: "7:30", title: "Summary" },
-              ],
-              keyTakeaways: ["Cells are the basic unit of life", "Cell membrane controls substance movement", "Mitochondria produce energy (ATP)"],
-              createdAt: new Date().toISOString(),
-            });
-          }}>
+          <Button size="sm" className="mt-4 gap-1.5 text-xs" disabled>
             <Sparkles className="h-3 w-3" /> Generate Podcast
           </Button>
         </div>

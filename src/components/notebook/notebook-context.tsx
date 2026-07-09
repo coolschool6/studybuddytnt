@@ -30,16 +30,9 @@ function createFreshNotebook(id: string, name: string): NotebookData {
     flashcards: [],
     quizzes: [],
     podcasts: [],
-    chatHistory: [
-      { role: "ai", text: "I'm your **AI Study Assistant**. Upload your materials or start chatting — I'll help you with explanations, flashcards, quizzes, and more.", timestamp: new Date().toISOString() },
-    ],
+    chatHistory: [],
     folders: [],
-    syllabusProgress: [
-      { topic: "Topic 1", completed: false, mastery: 0 },
-      { topic: "Topic 2", completed: false, mastery: 0 },
-      { topic: "Topic 3", completed: false, mastery: 0 },
-      { topic: "Topic 4", completed: false, mastery: 0 },
-    ],
+    syllabusProgress: [],
     stats: { studyTime: 0, quizzesCompleted: 0, flashcardsReviewed: 0, podcastsListened: 0, topicsMastered: 0, overallMastery: 0 },
   };
 }

@@ -27,14 +27,7 @@ interface NotebookMeta {
   sources: number; lastActive: string; mastery: number; color: string;
 }
 
-const defaultNotebooks: NotebookMeta[] = [
-  { id: "1", name: "CSEC Biology", exam: "CSEC", subject: "Biology", sources: 12, lastActive: "2 hours ago", mastery: 80, color: "green" },
-  { id: "2", name: "CAPE Economics Unit 1", exam: "CAPE", subject: "Economics", sources: 8, lastActive: "1 day ago", mastery: 65, color: "purple" },
-  { id: "3", name: "SEA Mathematics", exam: "SEA", subject: "Mathematics", sources: 5, lastActive: "3 days ago", mastery: 45, color: "orange" },
-  { id: "4", name: "CSEC Chemistry", exam: "CSEC", subject: "Chemistry", sources: 9, lastActive: "5 days ago", mastery: 72, color: "blue" },
-  { id: "5", name: "CSEC English A", exam: "CSEC", subject: "English A", sources: 6, lastActive: "1 week ago", mastery: 88, color: "yellow" },
-  { id: "6", name: "CAPE Communication Studies", exam: "CAPE", subject: "Communication Studies", sources: 4, lastActive: "2 weeks ago", mastery: 55, color: "pink" },
-];
+const defaultNotebooks: NotebookMeta[] = [];
 
 const examColors: Record<string, { bg: string; text: string }> = {
   CSEC: { bg: "bg-green-500/15", text: "text-green-400" },

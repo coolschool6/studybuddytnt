@@ -24,16 +24,7 @@ export default function QuizViewer() {
           <BrainCircuit className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-foreground font-medium">No quizzes yet</p>
           <p className="text-xs text-muted-foreground mt-1">Generate quizzes from your uploaded materials</p>
-          <Button size="sm" className="mt-4 gap-1.5 text-xs" onClick={() => {
-            addQuiz({
-              id: Date.now().toString(), title: "Quick Quiz", sourceFileId: "s1",
-              questions: [
-                { id: "gq1", type: "mcq", question: "What is the powerhouse of the cell?", options: ["Nucleus", "Mitochondria", "Chloroplast", "Ribosome"], correctAnswer: "Mitochondria", marks: 2, explanation: "Mitochondria produce ATP." },
-                { id: "gq2", type: "mcq", question: "Which process produces glucose in plants?", options: ["Respiration", "Photosynthesis", "Fermentation", "Digestion"], correctAnswer: "Photosynthesis", marks: 2, explanation: "Plants use sunlight to produce glucose." },
-              ],
-              completed: false, totalMarks: 4, createdAt: new Date().toISOString(),
-            });
-          }}>
+          <Button size="sm" className="mt-4 gap-1.5 text-xs" disabled>
             <Sparkles className="h-3 w-3" /> Generate Quiz
           </Button>
         </div>
