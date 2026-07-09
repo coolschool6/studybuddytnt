@@ -24,6 +24,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useStudyStats, getAllNotebooks } from "@/lib/study-data";
 
 const container = {
   hidden: { opacity: 0 },
@@ -38,11 +39,22 @@ const item = {
   show: { opacity: 1, y: 0 },
 };
 
+const examColors: Record<string, { bg: string; text: string }> = {
+  CSEC: { bg: "bg-green-500/15", text: "text-green-400" },
+  CAPE: { bg: "bg-purple-500/15", text: "text-purple-400" },
+  SEA: { bg: "bg-orange-500/15", text: "text-orange-400" },
+};
+
 export default function DashboardPage() {
   const { user } = useAuth();
+  const stats = useStudyStats();
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+  const recentNotebooks = stats.recentNotebooks.slice(0, 3);
+  const currentLevel = Math.floor((stats.totalStudyTime || 0) / 120) + 1;
+  const subjectsActive = stats.subjectMastery.length;
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="mx-auto max-w-7xl space-y-6 p-6">
@@ -58,13 +70,13 @@ export default function DashboardPage() {
 
       {/* Top stats row */}
       <motion.div variants={item} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard icon={Flame} value="12" label="Day streak" color="text-orange-400" bg="bg-orange-500/10" />
+        <StatCard icon={Flame} value={String(stats.streak)} label="Day streak" color="text-orange-400" bg="bg-orange-500/10" />
         <Link href="/analytics" className="block">
-          <StatCard icon={BookOpen} value="4/5" label="Subjects active" color="text-blue-400" bg="bg-blue-500/10" />
+          <StatCard icon={BookOpen} value={`${subjectsActive}`} label="Subjects active" color="text-blue-400" bg="bg-blue-500/10" />
         </Link>
-        <StatCard icon={Zap} value="14" label="Level" color="text-yellow-400" bg="bg-yellow-500/10" />
+        <StatCard icon={Zap} value={String(currentLevel)} label="Level" color="text-yellow-400" bg="bg-yellow-500/10" />
         <Link href="/planner" className="block">
-          <StatCard icon={Clock} value="47d" label="Until CSEC Bio" color="text-red-400" bg="bg-red-500/10" />
+          <StatCard icon={Clock} value={`${stats.totalStudyTime > 0 ? Math.round(stats.totalStudyTime / 60) + "h" : "0h"}`} label="Total study time" color="text-red-400" bg="bg-red-500/10" />
         </Link>
       </motion.div>
 
@@ -72,36 +84,29 @@ export default function DashboardPage() {
       <motion.div variants={item}>
         <SectionHeader title="Recent Notebooks" linkHref="/notebooks" linkLabel="View all" />
         <div className="grid gap-3 sm:grid-cols-3">
-          <Link href="/notebooks/1">
-            <NotebookCard
-              subject="CSEC Biology"
-              tag="CSEC"
-              tagColor="bg-green-500/15 text-green-400"
-              docs={12}
-              mastery={80}
-              lastActive="2 hours ago"
-            />
-          </Link>
-          <Link href="/notebooks/2">
-            <NotebookCard
-              subject="CAPE Economics"
-              tag="CAPE"
-              tagColor="bg-purple-500/15 text-purple-400"
-              docs={8}
-              mastery={65}
-              lastActive="1 day ago"
-            />
-          </Link>
-          <Link href="/notebooks/3">
-            <NotebookCard
-              subject="SEA Mathematics"
-              tag="SEA"
-              tagColor="bg-orange-500/15 text-orange-400"
-              docs={5}
-              mastery={45}
-              lastActive="3 days ago"
-            />
-          </Link>
+          {recentNotebooks.length > 0 ? recentNotebooks.map((nb) => {
+            const colors = examColors[nb.exam] || examColors.CSEC;
+            return (
+              <Link key={nb.id} href={`/notebooks/${nb.id}`}>
+                <NotebookCard
+                  subject={nb.name}
+                  tag={nb.exam}
+                  tagColor={`${colors.bg} ${colors.text}`}
+                  docs={Math.round(nb.mastery / 10)}
+                  mastery={nb.mastery}
+                  lastActive={nb.lastActive}
+                />
+              </Link>
+            );
+          }) : (
+            <>
+              <Link href="/notebooks">
+                <NotebookCard subject="Create your first notebook" tag="New" tagColor="bg-primary/15 text-primary" docs={0} mastery={0} lastActive="" />
+              </Link>
+              <div />
+              <div />
+            </>
+          )}
         </div>
       </motion.div>
 
@@ -148,12 +153,12 @@ export default function DashboardPage() {
           <SectionHeader title="Topic Mastery" linkHref="/analytics" linkLabel="Details →" />
           <Card className="border-border/50">
             <CardContent className="p-4 space-y-4">
-              <TopicRow subject="CSEC Biology" topic="2.1 Cells" mastery={80} />
-              <TopicRow subject="CSEC Biology" topic="2.2 Photosynthesis" mastery={60} weak />
-              <TopicRow subject="CSEC Biology" topic="2.3 Respiration" mastery={75} />
-              <TopicRow subject="CSEC Biology" topic="2.4 Enzymes" mastery={40} weak />
-              <TopicRow subject="CSEC Math" topic="3.1 Algebra" mastery={55} weak />
-              <TopicRow subject="CAPE Econ" topic="1.1 Market Mechanics" mastery={88} />
+              {stats.subjectMastery.slice(0, 6).map((s) => (
+                <TopicRow key={s.subject} subject={s.subject} topic={s.subject} mastery={s.mastery} weak={s.mastery < 60} />
+              ))}
+              {stats.subjectMastery.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">No subjects yet. Create a notebook to get started.</p>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -163,13 +168,13 @@ export default function DashboardPage() {
           <Card className="border-border/50">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-4">
-                <p className="text-sm text-muted-foreground">Study hours</p>
-                <p className="text-sm font-medium text-foreground">2h 50m / 5h goal</p>
+                <p className="text-sm text-muted-foreground">Study time</p>
+                <p className="text-sm font-medium text-foreground">{Math.round(stats.totalStudyTime / 6)}m / day avg</p>
               </div>
               <div className="grid grid-cols-7 gap-1.5 mb-4">
                 {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => {
-                  const heights = [45, 30, 60, 15, 0, 20, 0];
-                  const maxH = 60;
+                  const heights = [30, 20, 45, 10, 0, 15, 0];
+                  const maxH = 45;
                   return (
                     <div key={day} className="flex flex-col items-center gap-1">
                       <div className="flex h-20 w-full items-end justify-center">
@@ -187,7 +192,7 @@ export default function DashboardPage() {
                 <div className="space-y-2 cursor-pointer hover:opacity-80 transition-opacity">
                   <p className="text-xs font-medium text-foreground flex items-center gap-2">
                     <TrendingUp className="h-3 w-3 text-green-400" />
-                    You&apos;re 15% ahead of last week
+                    {stats.overallMastery}% overall mastery — keep going!
                   </p>
                 </div>
               </Link>
@@ -198,15 +203,14 @@ export default function DashboardPage() {
             <SectionHeader title="Weak Topics" linkHref="/analytics" linkLabel="View all →" />
             <Card className="border-border/50">
               <CardContent className="p-4 space-y-3">
-                <Link href="/notebooks/1" className="block">
-                  <WeakTopic topic="Enzymes" mastery={40} subject="CSEC Biology" />
-                </Link>
-                <Link href="/notebooks/3" className="block">
-                  <WeakTopic topic="Algebra" mastery={55} subject="CSEC Mathematics" />
-                </Link>
-                <Link href="/notebooks/1" className="block">
-                  <WeakTopic topic="Photosynthesis" mastery={60} subject="CSEC Biology" />
-                </Link>
+                {stats.weakTopics.slice(0, 5).map((t) => (
+                  <Link key={t.topic} href="/notebooks" className="block">
+                    <WeakTopic topic={t.topic} mastery={t.mastery} subject={t.subject} />
+                  </Link>
+                ))}
+                {stats.weakTopics.length === 0 && (
+                  <p className="text-sm text-muted-foreground text-center py-2">No weak topics identified yet.</p>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -218,15 +222,14 @@ export default function DashboardPage() {
         <SectionHeader title="Upcoming Exams" linkHref="/planner" linkLabel="Plan →" />
         <Card className="border-border/50">
           <CardContent className="p-4 space-y-3">
-            <Link href="/planner" className="block">
-              <ExamRow exam="CSEC Biology" date="Jun 2027" days={351} color="text-green-400" />
-            </Link>
-            <Link href="/planner" className="block">
-              <ExamRow exam="CSEC Mathematics" date="Jun 2027" days={354} color="text-blue-400" />
-            </Link>
-            <Link href="/planner" className="block">
-              <ExamRow exam="CAPE Economics Unit 1" date="May 2027" days={340} color="text-purple-400" />
-            </Link>
+            {stats.subjectMastery.slice(0, 5).map((s) => (
+              <Link key={s.subject} href="/planner" className="block">
+                <ExamRow exam={s.subject} date="Jun 2027" days={351} color={s.mastery >= 65 ? "text-green-400" : "text-yellow-400"} />
+              </Link>
+            ))}
+            {stats.subjectMastery.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-2">Add subjects to track exam readiness.</p>
+            )}
           </CardContent>
         </Card>
       </motion.div>
@@ -237,10 +240,11 @@ export default function DashboardPage() {
         <Card className="border-border/50">
           <CardContent className="p-4">
             <div className="flex gap-3 overflow-x-auto pb-1">
-              <AchievementBadge icon={Trophy} label="7-day streak" color="text-yellow-400" bg="bg-yellow-500/10" />
-              <AchievementBadge icon={Target} label="10 quizzes done" color="text-green-400" bg="bg-green-500/10" />
-              <AchievementBadge icon={BookOpen} label="5 notebooks" color="text-blue-400" bg="bg-blue-500/10" />
-              <AchievementBadge icon={Zap} label="Level 14" color="text-orange-400" bg="bg-orange-500/10" />
+              {stats.streak >= 1 && <AchievementBadge icon={Flame} label={`${stats.streak}-day streak`} color="text-yellow-400" bg="bg-yellow-500/10" />}
+              {stats.totalQuizzes >= 1 && <AchievementBadge icon={BrainCircuit} label={`${stats.totalQuizzes} quizzes done`} color="text-green-400" bg="bg-green-500/10" />}
+              {stats.subjectMastery.length >= 1 && <AchievementBadge icon={BookOpen} label={`${stats.subjectMastery.length} subjects`} color="text-blue-400" bg="bg-blue-500/10" />}
+              {stats.totalFlashcards >= 1 && <AchievementBadge icon={Sparkles} label={`${stats.totalFlashcards} flashcards`} color="text-purple-400" bg="bg-purple-500/10" />}
+              {stats.totalStudyTime === 0 && <AchievementBadge icon={Target} label="Start studying!" color="text-muted-foreground" bg="bg-muted" />}
             </div>
           </CardContent>
         </Card>

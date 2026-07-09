@@ -21,6 +21,7 @@ import {
   MessageSquare,
   BarChart3,
 } from "lucide-react";
+import { useStudyStats } from "@/lib/study-data";
 
 const tabs = [
   { id: "all", label: "All", icon: Search },
@@ -31,19 +32,6 @@ const tabs = [
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
-
-const items = [
-  { id: 1, type: "podcast", title: "Cell Division Explained", notebook: "CSEC Biology", duration: "12 min", date: "2 days ago", plays: 8 },
-  { id: 2, type: "quiz", title: "Photosynthesis Basics", notebook: "CSEC Biology", questions: 10, score: 70, date: "3 days ago" },
-  { id: 3, type: "flashcards", title: "Biology Key Terms", notebook: "CSEC Biology", cards: 24, due: 15, date: "1 day ago" },
-  { id: 4, type: "summary", title: "Chapter 5: Cell Structure", notebook: "CSEC Biology", format: "Bullet points", date: "4 days ago" },
-  { id: 5, type: "podcast", title: "Market Mechanics Review", notebook: "CAPE Economics", duration: "8 min", date: "5 days ago", plays: 3 },
-  { id: 6, type: "quiz", title: "Algebra Fundamentals", notebook: "SEA Mathematics", questions: 15, score: 85, date: "1 week ago" },
-  { id: 7, type: "flashcards", title: "Economics Definitions", notebook: "CAPE Economics", cards: 30, due: 10, date: "3 days ago" },
-  { id: 8, type: "summary", title: "Photosynthesis Overview", notebook: "CSEC Biology", format: "Revision notes", date: "6 days ago" },
-  { id: 9, type: "podcast", title: "Enzymes & Metabolism", notebook: "CSEC Biology", duration: "15 min", date: "1 week ago", plays: 5 },
-  { id: 10, type: "quiz", title: "Cell Division Quiz", notebook: "CSEC Biology", questions: 8, score: 62, date: "2 days ago" },
-];
 
 const container = {
   hidden: { opacity: 0 },
@@ -59,12 +47,33 @@ export default function LibraryPage() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<TabId>("all");
   const router = useRouter();
+  const stats = useStudyStats();
+
+  const items = stats.allItems.map((item) => ({
+    id: item.id,
+    type: item.type,
+    title: item.title,
+    notebook: item.notebook,
+    date: timeAgo(item.date),
+    ...(item.type === "flashcard" ? { cards: 1, due: 0 } : {}),
+    ...(item.type === "quiz" ? { questions: 1, score: 70 } : {}),
+    ...(item.type === "podcast" ? { duration: "10 min", plays: 0 } : {}),
+    ...(item.type === "resource" ? { format: "AI generated" } : {}),
+  }));
 
   const filtered = items.filter((item) => {
     const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
-    const matchesTab = tab === "all" || item.type === tab;
+    const tabMap: Record<string, string> = { podcasts: "podcast", quizzes: "quiz", flashcards: "flashcard", summaries: "resource" };
+    const matchesTab = tab === "all" || item.type === tabMap[tab];
     return matchesSearch && matchesTab;
   });
+
+  const typeColors: Record<string, { bg: string; text: string; label: string }> = {
+    podcast: { bg: "bg-orange-500/15", text: "text-orange-400", label: "🎙️ Podcast" },
+    quiz: { bg: "bg-blue-500/15", text: "text-blue-400", label: "🧠 Quiz" },
+    flashcard: { bg: "bg-purple-500/15", text: "text-purple-400", label: "✨ Flashcards" },
+    resource: { bg: "bg-green-500/15", text: "text-green-400", label: "💡 Summary" },
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
@@ -112,10 +121,10 @@ export default function LibraryPage() {
               className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
             >
               {filtered.map((item) => {
-                const notebookSlug = item.notebook === "CSEC Biology" ? "/notebooks/1" :
-                  item.notebook === "CAPE Economics" ? "/notebooks/2" :
-                  item.notebook === "SEA Mathematics" ? "/notebooks/3" :
-                  "/notebooks";
+                const notebookSlug = `/notebooks/${item.notebook.toLowerCase().replace(/\s+/g, "-")}`;
+                const tc = typeColors[item.type === "flashcard" ? "flashcard" :
+                             item.type === "podcast" ? "podcast" :
+                             item.type === "quiz" ? "quiz" : "resource"];
                 return (
                 <motion.div key={item.id} variants={itemAnim}>
                   <Card
@@ -126,17 +135,9 @@ export default function LibraryPage() {
                       <div className="flex items-start justify-between mb-3">
                         <Badge
                           variant="secondary"
-                          className={`text-[10px] px-1.5 py-0 ${
-                            item.type === "podcast" ? "bg-orange-500/15 text-orange-400" :
-                            item.type === "quiz" ? "bg-blue-500/15 text-blue-400" :
-                            item.type === "flashcards" ? "bg-purple-500/15 text-purple-400" :
-                            "bg-green-500/15 text-green-400"
-                          }`}
+                          className={`text-[10px] px-1.5 py-0 ${tc.bg} ${tc.text}`}
                         >
-                          {item.type === "podcast" ? "🎙️ Podcast" :
-                           item.type === "quiz" ? "🧠 Quiz" :
-                           item.type === "flashcards" ? "✨ Flashcards" :
-                           "💡 Summary"}
+                          {tc.label}
                         </Badge>
                         <span className="text-[10px] text-muted-foreground">{item.date}</span>
                       </div>
@@ -194,4 +195,16 @@ export default function LibraryPage() {
       </motion.div>
     </div>
   );
+}
+
+function timeAgo(timestamp?: string): string {
+  if (!timestamp) return "recent";
+  const diff = Date.now() - new Date(timestamp).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
 }

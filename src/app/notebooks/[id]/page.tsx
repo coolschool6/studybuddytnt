@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { chatWithAI, generateFlashcards, generateQuiz, generatePodcastScript } from "@/lib/ai";
 import { aiModes } from "@/components/notebook/types";
+import { recordSession } from "@/lib/study-data";
 
 function NotebookContent() {
   const params = useParams();
@@ -43,6 +44,8 @@ function NotebookContent() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const [generating, setGenerating] = useState(false);
 
+  useEffect(() => { recordSession(); }, []);
+
   async function sendMessage() {
     if (!message.trim() || loading) return;
     const userMsg = message;
@@ -51,8 +54,12 @@ function NotebookContent() {
     setLoading(true);
 
     try {
+      const sources = notebook.sources
+        .filter((s) => s.status === "ready" && s.content)
+        .map((s) => ({ name: s.name, content: s.content }));
+
       const history = [...notebook.chatHistory, { role: "user" as const, text: userMsg }];
-      const response = await chatWithAI(history, aiMode);
+      const response = await chatWithAI(history, aiMode, sources);
       addChatMessage({ role: "ai", text: response, timestamp: new Date().toISOString() });
     } catch {
       addChatMessage({ role: "ai", text: "Sorry, I encountered an error. Please try again.", timestamp: new Date().toISOString() });
@@ -64,11 +71,13 @@ function NotebookContent() {
   async function handleGenerate(type: string) {
     setGenerating(true);
     const subject = notebook.subject || "CSEC Biology";
-    const sourceName = notebook.sources.find((s) => s.status === "ready")?.name || "Notes";
+    const firstSource = notebook.sources.find((s) => s.status === "ready");
+    const sourceName = firstSource?.name || "Notes";
+    const sourceContent = firstSource?.content || "";
 
     try {
       if (type === "flashcards") {
-        const cards = await generateFlashcards("", sourceName, subject);
+        const cards = await generateFlashcards(sourceContent, sourceName, subject);
         for (const c of cards) {
           addFlashcard({
             id: Math.random().toString(36).slice(2, 9),
@@ -79,7 +88,7 @@ function NotebookContent() {
         setActiveView({ type: "flashcard" });
         addChatMessage({ role: "ai", text: `Generated **${cards.length} flashcards** for ${subject}. Open the Flashcards tab to study them.`, timestamp: new Date().toISOString() });
       } else if (type === "quiz") {
-        const questions = await generateQuiz("", sourceName, subject);
+        const questions = await generateQuiz(sourceContent, sourceName, subject);
         const qId = Math.random().toString(36).slice(2, 9);
         addQuiz({
           id: qId, title: `${subject} Quiz`, sourceFileId: "",
@@ -93,7 +102,7 @@ function NotebookContent() {
         setActiveView({ type: "quiz" });
         addChatMessage({ role: "ai", text: `Created a **${subject} quiz** with ${questions.length} questions. Open the Quiz tab to take it.`, timestamp: new Date().toISOString() });
       } else if (type === "podcast") {
-        const script = await generatePodcastScript("", sourceName, subject);
+        const script = await generatePodcastScript(sourceContent, sourceName, subject);
         if (script) {
           addPodcast({
             id: Math.random().toString(36).slice(2, 9),

@@ -5,26 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { BarChart3, TrendingUp, Clock, BrainCircuit, Target, AlertTriangle, BookOpen } from "lucide-react";
-
-const subjectData = [
-  { subject: "CSEC Biology", mastery: 72, streak: 12, quizzes: 18, avgScore: 76, predicted: "B" },
-  { subject: "CSEC Mathematics", mastery: 58, streak: 8, quizzes: 14, avgScore: 63, predicted: "C" },
-  { subject: "CAPE Economics", mastery: 81, streak: 15, quizzes: 9, avgScore: 84, predicted: "A" },
-  { subject: "CSEC Chemistry", mastery: 45, streak: 5, quizzes: 7, avgScore: 52, predicted: "C" },
-  { subject: "CSEC English A", mastery: 88, streak: 20, quizzes: 11, avgScore: 86, predicted: "A" },
-];
-
-const weakTopics = [
-  { topic: "Enzymes", subject: "CSEC Biology", mastery: 40 },
-  { topic: "Algebraic Manipulation", subject: "CSEC Mathematics", mastery: 35 },
-  { topic: "Redox Reactions", subject: "CSEC Chemistry", mastery: 30 },
-  { topic: "Market Equilibrium", subject: "CAPE Economics", mastery: 55 },
-];
+import { useStudyStats, getAllNotebooks } from "@/lib/study-data";
 
 export default function AnalyticsPage() {
-  const totalStudyHours = 42;
-  const totalQuizzes = 59;
-  const overallMastery = 69;
+  const stats = useStudyStats();
+  const notebooks = getAllNotebooks();
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
@@ -39,10 +24,10 @@ export default function AnalyticsPage() {
         transition={{ delay: 0.05 }}
         className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
-        <StatCard icon={BarChart3} value={`${overallMastery}%`} label="Overall Mastery" />
-        <StatCard icon={Clock} value={`${totalStudyHours}h`} label="Total Study Time" />
-        <StatCard icon={BrainCircuit} value={totalQuizzes.toString()} label="Quizzes Taken" />
-        <StatCard icon={TrendingUp} value="+12%" label="This Week" color="text-green-400" />
+        <StatCard icon={BarChart3} value={`${stats.overallMastery}%`} label="Overall Mastery" />
+        <StatCard icon={Clock} value={`${Math.round(stats.totalStudyTime / 60)}h`} label="Total Study Time" />
+        <StatCard icon={BrainCircuit} value={String(stats.totalQuizzes)} label="Quizzes Taken" />
+        <StatCard icon={TrendingUp} value={String(notebooks.length)} label="Notebooks" color="text-green-400" />
       </motion.div>
 
       <motion.div
@@ -55,7 +40,7 @@ export default function AnalyticsPage() {
           <h2 className="text-sm font-semibold text-foreground mb-3">Subject Mastery</h2>
           <Card className="border-border/50">
             <CardContent className="p-4 space-y-4">
-              {subjectData.map((s) => (
+              {stats.subjectMastery.map((s) => (
                 <div key={s.subject} className="flex items-center gap-3">
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
@@ -83,7 +68,7 @@ export default function AnalyticsPage() {
           <h2 className="text-sm font-semibold text-foreground mb-3">Weak Topics</h2>
           <Card className="border-border/50">
             <CardContent className="p-4 space-y-3">
-              {weakTopics.map((t) => (
+              {stats.weakTopics.map((t) => (
                 <div key={t.topic} className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/10">
                     <AlertTriangle className="h-4 w-4 text-destructive" />
@@ -114,17 +99,17 @@ export default function AnalyticsPage() {
               <thead>
                 <tr className="border-b border-border">
                   <th className="text-left p-3 text-xs font-medium text-muted-foreground">Subject</th>
-                  <th className="text-center p-3 text-xs font-medium text-muted-foreground">Study streak</th>
+                  <th className="text-center p-3 text-xs font-medium text-muted-foreground">Mastery</th>
                   <th className="text-center p-3 text-xs font-medium text-muted-foreground">Quizzes</th>
                   <th className="text-center p-3 text-xs font-medium text-muted-foreground">Avg score</th>
                   <th className="text-center p-3 text-xs font-medium text-muted-foreground">Predicted</th>
                 </tr>
               </thead>
               <tbody>
-                {subjectData.map((s) => (
+              {stats.subjectMastery.map((s) => (
                   <tr key={s.subject} className="border-b border-border/50 last:border-0">
                     <td className="p-3 font-medium text-foreground">{s.subject}</td>
-                    <td className="p-3 text-center text-muted-foreground">{s.streak} days</td>
+                    <td className="p-3 text-center text-muted-foreground">{s.mastery}%</td>
                     <td className="p-3 text-center text-muted-foreground">{s.quizzes}</td>
                     <td className="p-3 text-center text-muted-foreground">{s.avgScore}%</td>
                     <td className="p-3 text-center">

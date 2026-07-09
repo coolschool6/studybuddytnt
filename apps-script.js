@@ -104,6 +104,5 @@ function findRow(sheet, col, value) {
 function respond(code, payload) {
   return ContentService
     .createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON)
-    .setStatusCode(code);
+    .setMimeType(ContentService.MimeType.JSON);
 }

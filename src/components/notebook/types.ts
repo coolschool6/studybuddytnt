@@ -17,6 +17,7 @@ export interface UploadedFile {
   pages?: number;
   duration?: string;
   url?: string;
+  content?: string;
   status: "uploading" | "processing" | "ready" | "error";
   progress: number;
   uploadedAt: string;
