@@ -24,7 +24,6 @@ import {
   Play,
   MessageSquare,
   BookOpen,
-  GraduationCap,
   Sparkles,
   BrainCircuit,
   Send,

@@ -79,10 +79,11 @@ function NotebooksContent() {
     if (!newName.trim()) return;
     setCreating(true);
     const id = Date.now().toString();
+    const nbName = newName.trim();
     const newNb: NotebookMeta = {
       id,
-      name: newName.trim(),
-      exam: newSubject.trim() ? "CSEC" : "CSEC",
+      name: nbName,
+      exam: "CSEC",
       subject: newSubject.trim() || "General",
       sources: 0,
       lastActive: "just now",
@@ -90,6 +91,12 @@ function NotebooksContent() {
       color: ["green", "purple", "orange", "blue", "yellow", "pink"][Math.floor(Math.random() * 6)],
     };
     setNotebooks((prev) => [newNb, ...prev]);
+    localStorage.setItem(`studyai_nb_${id}`, JSON.stringify({
+      id, name: nbName, exam: "CSEC", subject: newSubject.trim() || "General",
+      sources: [], resources: [], flashcards: [], quizzes: [], podcasts: [],
+      chatHistory: [{ role: "ai", text: "I'm your **AI Study Assistant**. Upload your materials or start chatting!", timestamp: new Date().toISOString() }],
+      folders: [], syllabusProgress: [], stats: { studyTime: 0, quizzesCompleted: 0, flashcardsReviewed: 0, podcastsListened: 0, topicsMastered: 0, overallMastery: 0 },
+    }));
     setDialogOpen(false);
     setNewName("");
     setNewSubject("");

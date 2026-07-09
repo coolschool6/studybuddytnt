@@ -53,6 +53,7 @@ interface NotebookCtx {
   addFile: (f: UploadedFile) => void;
   removeFile: (id: string) => void;
   updateFileStatus: (id: string, status: UploadedFile["status"], progress: number) => void;
+  updateFileContent: (id: string, content: string) => void;
   addResource: (r: AIResource) => void;
   addFlashcard: (f: Flashcard) => void;
   updateFlashcardConfidence: (id: string, c: number) => void;
@@ -85,6 +86,9 @@ export function NotebookProvider({ id, name, children }: { id: string; name?: st
     removeFile: (id) => update((d) => ({ ...d, sources: d.sources.filter((s) => s.id !== id) })),
     updateFileStatus: (id, status, progress) => update((d) => ({
       ...d, sources: d.sources.map((s) => s.id === id ? { ...s, status, progress } : s),
+    })),
+    updateFileContent: (id, content) => update((d) => ({
+      ...d, sources: d.sources.map((s) => s.id === id ? { ...s, content } : s),
     })),
     addResource: (r) => update((d) => ({ ...d, resources: [...d.resources, r] })),
     addFlashcard: (f) => update((d) => ({ ...d, flashcards: [...d.flashcards, f] })),

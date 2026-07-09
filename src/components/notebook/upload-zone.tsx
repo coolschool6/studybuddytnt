@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export default function UploadZone() {
-  const { addFile, updateFileStatus } = useNotebook();
+  const { addFile, updateFileStatus, updateFileContent } = useNotebook();
   const [dragOver, setDragOver] = useState(false);
   const [showUrlDialog, setShowUrlDialog] = useState(false);
   const [urlInput, setUrlInput] = useState("");
@@ -25,12 +25,7 @@ export default function UploadZone() {
         reader.onload = () => resolve(reader.result as string || "");
         reader.readAsDataURL(file);
       } else {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const text = reader.result as string || "";
-          resolve(text.length > 100 ? text.slice(0, 3000) + "\n... [file truncated]" : text);
-        };
-        reader.readAsText(file);
+        resolve(`[${file.type || file.name.split(".").pop()?.toUpperCase() || "Unknown"} file: ${file.name} (${(file.size / 1024).toFixed(1)} KB)]`);
       }
     });
   }, []);
@@ -48,13 +43,12 @@ export default function UploadZone() {
 
       addFile({ id, name: file.name, type: ftype, size: file.size, status: "uploading", progress: 0, content: "", uploadedAt: new Date().toISOString() });
 
-      updateFileStatus(id, "processing", 50);
+      updateFileStatus(id, "processing", 30);
 
       const content = await readFileContent(file);
 
-      setTimeout(() => {
-        updateFileStatus(id, "ready", 100);
-      }, 300);
+      updateFileContent(id, content);
+      updateFileStatus(id, "ready", 100);
     }
   }
 

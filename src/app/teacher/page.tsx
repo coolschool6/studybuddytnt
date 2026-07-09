@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,12 +23,6 @@ import {
 } from "lucide-react";
 import { useToast } from "@/contexts/ToastContext";
 
-const classes = [
-  { id: 1, name: "CSEC Biology 2027", students: 28, avgMastery: 68, nextExam: "Jun 2027" },
-  { id: 2, name: "CSEC Mathematics 2027", students: 32, avgMastery: 55, nextExam: "Jun 2027" },
-  { id: 3, name: "CAPE Economics Unit 1", students: 15, avgMastery: 72, nextExam: "May 2027" },
-];
-
 const recentActivity = [
   { student: "Amara W.", action: "completed quiz", detail: "Photosynthesis (92%)", time: "10m ago", color: "text-green-400" },
   { student: "Kyle B.", action: "started practice", detail: "Math Paper 2", time: "25m ago", color: "text-blue-400" },
@@ -49,11 +43,18 @@ export default function TeacherPage() {
   const [className, setClassName] = useState("");
   const [classSubject, setClassSubject] = useState("");
   const [classExam, setClassExam] = useState("CSEC");
-  const [classes, setClasses] = useState([
-    { id: 1, name: "CSEC Biology 2027", students: 28, avgMastery: 68, nextExam: "Jun 2027" },
-    { id: 2, name: "CSEC Mathematics 2027", students: 32, avgMastery: 55, nextExam: "Jun 2027" },
-    { id: 3, name: "CAPE Economics Unit 1", students: 15, avgMastery: 72, nextExam: "May 2027" },
-  ]);
+  const [classes, setClasses] = useState<{ id: number; name: string; students: number; avgMastery: number; nextExam: string }[]>(() => {
+    try {
+      const stored = localStorage.getItem("studyai_classes");
+      return stored ? JSON.parse(stored) : [
+        { id: 1, name: "CSEC Biology 2027", students: 28, avgMastery: 68, nextExam: "Jun 2027" },
+        { id: 2, name: "CSEC Mathematics 2027", students: 32, avgMastery: 55, nextExam: "Jun 2027" },
+        { id: 3, name: "CAPE Economics Unit 1", students: 15, avgMastery: 72, nextExam: "May 2027" },
+      ];
+    } catch { return []; }
+  });
+
+  useEffect(() => { localStorage.setItem("studyai_classes", JSON.stringify(classes)); }, [classes]);
 
   function createClass() {
     if (!className.trim()) return;

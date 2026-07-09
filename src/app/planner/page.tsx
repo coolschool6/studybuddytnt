@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,10 +48,19 @@ const defaultWeekDays = [
 export default function PlannerPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [todayTasks, setTodayTasks] = useState(defaultTasks);
-  const [weekDays, setWeekDays] = useState(defaultWeekDays);
+  const [todayTasks, setTodayTasks] = useState<typeof defaultTasks>(() => {
+    try { const s = localStorage.getItem("studyai_tasks"); return s ? JSON.parse(s) : defaultTasks; }
+    catch { return defaultTasks; }
+  });
+  const [weekDays, setWeekDays] = useState<typeof defaultWeekDays>(() => {
+    try { const s = localStorage.getItem("studyai_weekdays"); return s ? JSON.parse(s) : defaultWeekDays; }
+    catch { return defaultWeekDays; }
+  });
   const [regenerating, setRegenerating] = useState(false);
   const [togglingId, setTogglingId] = useState<number | null>(null);
+
+  useEffect(() => { localStorage.setItem("studyai_tasks", JSON.stringify(todayTasks)); }, [todayTasks]);
+  useEffect(() => { localStorage.setItem("studyai_weekdays", JSON.stringify(weekDays)); }, [weekDays]);
   const completed = todayTasks.filter((t) => t.completed).length;
   const total = todayTasks.length;
 

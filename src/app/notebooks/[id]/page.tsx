@@ -18,7 +18,6 @@ import { UploadProgress } from "@/components/notebook/upload-zone";
 import type { AiMode, Flashcard, Quiz, QuizQuestion, Podcast } from "@/components/notebook/types";
 import {
   ArrowLeft,
-  Upload,
   FileText,
   Bot,
   Send,
@@ -347,8 +346,26 @@ function NotebookContent() {
 
 export default function NotebookWorkspace() {
   const params = useParams();
+  const id = params.id as string;
+  const notebookName = (() => {
+    try {
+      const meta = localStorage.getItem("studyai_notebooks");
+      if (meta) {
+        const list = JSON.parse(meta);
+        const found = list.find((n: { id: string }) => n.id === id);
+        if (found?.name) return found.name;
+      }
+      const stored = localStorage.getItem(`studyai_nb_${id}`);
+      if (stored) {
+        const nb = JSON.parse(stored);
+        if (nb?.name) return nb.name;
+      }
+    } catch { /* ignore */ }
+    return "My Notebook";
+  })();
+
   return (
-    <NotebookProvider id={params.id as string} name="CSEC Biology">
+    <NotebookProvider id={id} name={notebookName}>
       <NotebookContent />
     </NotebookProvider>
   );
