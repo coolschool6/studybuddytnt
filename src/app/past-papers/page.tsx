@@ -33,16 +33,7 @@ import type { QuestionIndex } from "@/lib/past-papers/types";
 import { searchQuestions, getSubjects, getExams, getQuestionIndex, getPaper, getQuestion } from "@/lib/past-papers";
 import { askAboutQuestion } from "@/lib/ai";
 
-const papers = [
-  { id: 1, subject: "Biology", year: "2024", type: "Paper 2", exam: "CSEC", difficulty: "Hard", questions: 12, completed: true, score: 72 },
-  { id: 2, subject: "Mathematics", year: "2024", type: "Paper 1", exam: "CSEC", difficulty: "Medium", questions: 60, completed: true, score: 85 },
-  { id: 3, subject: "Chemistry", year: "2023", type: "Paper 2", exam: "CSEC", difficulty: "Hard", questions: 10, completed: false },
-  { id: 4, subject: "Physics", year: "2024", type: "Paper 1", exam: "CSEC", difficulty: "Medium", questions: 50, completed: false },
-  { id: 5, subject: "Economics", year: "2024", type: "Unit 1 Paper 1", exam: "CAPE", difficulty: "Hard", questions: 45, completed: true, score: 68 },
-  { id: 6, subject: "Biology", year: "2023", type: "Paper 1", exam: "CSEC", difficulty: "Easy", questions: 60, completed: true, score: 91 },
-  { id: 7, subject: "English A", year: "2024", type: "Paper 1", exam: "CSEC", difficulty: "Medium", questions: 65, completed: false },
-  { id: 8, subject: "Mathematics", year: "2023", type: "Paper 2", exam: "CSEC", difficulty: "Medium", questions: 10, completed: true, score: 78 },
-];
+const papers: { id: number; subject: string; year: string; type: string; exam: string; difficulty: string; questions: number; completed: boolean; score?: number }[] = [];
 
 const container = {
   hidden: { opacity: 0 },
@@ -272,6 +263,14 @@ export default function PastPapersPage() {
               </motion.div>
             ))}
           </motion.div>
+
+          {filtered.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <FileText className="h-10 w-10 text-muted-foreground/30 mb-3" />
+              <p className="text-sm text-muted-foreground">No past papers available yet</p>
+              <p className="text-xs text-muted-foreground/50 mt-1">Past papers will appear here once added</p>
+            </div>
+          )}
 
           {/* Start Practice Dialog */}
           <Dialog open={!!startPaper} onOpenChange={(o) => !o && setStartPaper(null)}>

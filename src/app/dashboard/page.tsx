@@ -173,8 +173,8 @@ export default function DashboardPage() {
               </div>
               <div className="grid grid-cols-7 gap-1.5 mb-4">
                 {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => {
-                  const heights = [30, 20, 45, 10, 0, 15, 0];
-                  const maxH = 45;
+                  const heights = [0, 0, 0, 0, 0, 0, 0];
+                  const maxH = 1;
                   return (
                     <div key={day} className="flex flex-col items-center gap-1">
                       <div className="flex h-20 w-full items-end justify-center">

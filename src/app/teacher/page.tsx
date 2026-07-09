@@ -23,19 +23,8 @@ import {
 } from "lucide-react";
 import { useToast } from "@/contexts/ToastContext";
 
-const recentActivity = [
-  { student: "Amara W.", action: "completed quiz", detail: "Photosynthesis (92%)", time: "10m ago", color: "text-green-400" },
-  { student: "Kyle B.", action: "started practice", detail: "Math Paper 2", time: "25m ago", color: "text-blue-400" },
-  { student: "Shanice M.", action: "needs help", detail: "Enzymes topic stuck at 30%", time: "1h ago", color: "text-destructive" },
-  { student: "Daniel P.", action: "achieved 7-day streak", detail: "All subjects", time: "2h ago", color: "text-yellow-400" },
-  { student: "Rashid K.", action: "submitted assignment", detail: "Biology Lab Report", time: "3h ago", color: "text-green-400" },
-];
-
-const studentAlerts = [
-  { name: "Kyle B.", issue: "3 consecutive days low activity", subject: "Mathematics", severity: "warning" },
-  { name: "Shanice M.", issue: "Enzymes mastery dropped to 30%", subject: "Biology", severity: "critical" },
-  { name: "Tiana R.", issue: "Missed 2 quiz deadlines", subject: "Economics", severity: "warning" },
-];
+const recentActivity: { student: string; action: string; detail: string; time: string; color: string }[] = [];
+const studentAlerts: { name: string; issue: string; subject: string; severity: string }[] = [];
 
 export default function TeacherPage() {
   const { toast } = useToast();
@@ -46,11 +35,7 @@ export default function TeacherPage() {
   const [classes, setClasses] = useState<{ id: number; name: string; students: number; avgMastery: number; nextExam: string }[]>(() => {
     try {
       const stored = localStorage.getItem("studyai_classes");
-      return stored ? JSON.parse(stored) : [
-        { id: 1, name: "CSEC Biology 2027", students: 28, avgMastery: 68, nextExam: "Jun 2027" },
-        { id: 2, name: "CSEC Mathematics 2027", students: 32, avgMastery: 55, nextExam: "Jun 2027" },
-        { id: 3, name: "CAPE Economics Unit 1", students: 15, avgMastery: 72, nextExam: "May 2027" },
-      ];
+      return stored ? JSON.parse(stored) : [];
     } catch { return []; }
   });
 
@@ -90,10 +75,10 @@ export default function TeacherPage() {
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard icon={Users} value="75" label="Total Students" />
-        <StatCard icon={BookOpen} value="3" label="Active Classes" />
-        <StatCard icon={TrendingUp} value="65%" label="Avg Mastery" />
-        <StatCard icon={GraduationCap} value="12" label="At Risk" color="text-destructive" />
+        <StatCard icon={Users} value={`${classes.reduce((s, c) => s + c.students, 0)}`} label="Total Students" />
+        <StatCard icon={BookOpen} value={`${classes.length}`} label="Active Classes" />
+        <StatCard icon={TrendingUp} value={`${classes.length ? Math.round(classes.reduce((s, c) => s + c.avgMastery, 0) / classes.length) : 0}%`} label="Avg Mastery" />
+        <StatCard icon={GraduationCap} value="0" label="At Risk" color="text-destructive" />
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="grid gap-6 md:grid-cols-3">

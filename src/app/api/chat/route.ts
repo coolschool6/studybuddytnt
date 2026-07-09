@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.DEEPSEEK_API_KEY || process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY;
     if (!apiKey) {
       return NextResponse.json({
-        text: "I'm running in offline mode. For AI-powered responses, add your DeepSeek API key to `.env.local`:\n\n```\nDEEPSEEK_API_KEY=your_key_here\n```\n\nIn the meantime, I'll provide mock responses to demonstrate the interface.",
+        text: "AI service unavailable. Add your DeepSeek API key to `.env.local`:\n\n```\nDEEPSEEK_API_KEY=your_key_here\n```",
       });
     }
 

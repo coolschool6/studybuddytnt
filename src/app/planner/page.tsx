@@ -26,22 +26,15 @@ import {
 import { chatWithAI } from "@/lib/ai";
 import { useToast } from "@/contexts/ToastContext";
 
-const defaultTasks = [
-  { id: 1, subject: "CSEC Biology", task: "Review Photosynthesis notes", type: "reading", completed: true },
-  { id: 2, subject: "CSEC Biology", task: "Complete Photosynthesis quiz", type: "quiz", completed: true },
-  { id: 3, subject: "CSEC Mathematics", task: "Practice Algebra past paper questions", type: "practice", completed: false },
-  { id: 4, subject: "CSEC Biology", task: 'Listen to "Cell Division" podcast', type: "podcast", completed: false },
-  { id: 5, subject: "CSEC Mathematics", task: "Review Algebra flashcards (15 due)", type: "flashcards", completed: false },
-  { id: 6, subject: "CAPE Economics", task: "Read Chapter 4: Market Structures", type: "reading", completed: false },
-];
+const defaultTasks: { id: number; subject: string; task: string; type: string; completed: boolean }[] = [];
 
 const defaultWeekDays = [
-  { day: "Mon", hours: 1.5, full: true },
-  { day: "Tue", hours: 1.0, full: true },
-  { day: "Wed", hours: 2.0, full: true },
-  { day: "Thu", hours: 0.5, full: true },
+  { day: "Mon", hours: 0, full: false },
+  { day: "Tue", hours: 0, full: false },
+  { day: "Wed", hours: 0, full: false },
+  { day: "Thu", hours: 0, full: false },
   { day: "Fri", hours: 0, full: false },
-  { day: "Sat", hours: 1.0, full: true },
+  { day: "Sat", hours: 0, full: false },
   { day: "Sun", hours: 0, full: false },
 ];
 
