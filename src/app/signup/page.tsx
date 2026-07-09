@@ -56,7 +56,7 @@ export default function SignupPage() {
     if (step === 4 && subjects.length === 0) { setError("Please select at least one subject"); return; }
     if (step === 4) {
       setLoading(true);
-      const result = await signupUser({ email, password, country, exam: examId, subjects });
+      const result = await signupUser({ email, password, name, country, exam: examId, subjects });
       setLoading(false);
       if (result.success) {
         login({ email, name, country, exam: examId, subjects, createdAt: new Date().toISOString() });

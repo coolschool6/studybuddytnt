@@ -12,6 +12,7 @@ export interface UserData {
 export async function signupUser(data: {
   email: string;
   password: string;
+  name: string;
   country: string;
   exam: string;
   subjects: string[];
@@ -42,7 +43,7 @@ export async function loginUser(data: {
       success: true,
       user: {
         email: data.email,
-        name: data.email.split("@")[0],
+        name: "Student",
         country: "Trinidad & Tobago",
         exam: "CSEC",
         subjects: ["Biology", "Mathematics"],

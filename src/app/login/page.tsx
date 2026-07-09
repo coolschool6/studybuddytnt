@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { GraduationCap, Eye, EyeOff, Loader2 } from "lucide-react";
-import { loginUser } from "@/lib/api";
+import { loginUser, type UserData } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 
@@ -33,8 +33,18 @@ export default function LoginPage() {
     const result = await loginUser({ email, password });
     setLoading(false);
     if (result.success && result.user) {
-      login(result.user);
-      toast("success", "Welcome back!", `Signed in as ${result.user.email}`);
+      const stored = localStorage.getItem("studyai_user");
+      let userData: UserData = result.user;
+      if (stored) {
+        try {
+          const existing = JSON.parse(stored);
+          if (existing.email === email && existing.name !== "Student") {
+            userData = { ...result.user, name: existing.name, country: existing.country, exam: existing.exam, subjects: existing.subjects };
+          }
+        } catch { /* ignore */ }
+      }
+      login(userData);
+      toast("success", "Welcome back!", `Signed in as ${userData.email}`);
       router.push("/dashboard");
     } else {
       const msg = result.error || "Invalid email or password";
