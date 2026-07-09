@@ -65,7 +65,7 @@ function handleLogin(data) {
     return respond(401, { success: false, error: "No account found with this email" });
   }
 
-  const storedPassword = row[2];
+  const storedPassword = row[1];
   if (password !== storedPassword) {
     return respond(401, { success: false, error: "Incorrect password" });
   }
@@ -73,12 +73,12 @@ function handleLogin(data) {
   return respond(200, {
     success: true,
     user: {
-      email: row[1],
-      name: row[3],
-      country: row[4],
-      exam: row[5],
-      subjects: JSON.parse(row[6] || "[]"),
-      createdAt: row[7],
+      email: row[0],
+      name: row[2],
+      country: row[3],
+      exam: row[4],
+      subjects: JSON.parse(row[5] || "[]"),
+      createdAt: row[6],
     },
   });
 }
