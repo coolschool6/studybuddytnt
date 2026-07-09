@@ -1,4 +1,4 @@
-const SHEETS_URL = process.env.NEXT_PUBLIC_SHEETS_API_URL || "";
+const SHEETS_ENABLED = !!process.env.NEXT_PUBLIC_SHEETS_API_URL;
 
 export interface UserData {
   email: string;
@@ -9,6 +9,14 @@ export interface UserData {
   createdAt: string;
 }
 
+async function callSheetsApi(body: unknown): Promise<Response> {
+  return fetch("/api/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 export async function signupUser(data: {
   email: string;
   password: string;
@@ -17,16 +25,12 @@ export async function signupUser(data: {
   exam: string;
   subjects: string[];
 }): Promise<{ success: boolean; error?: string }> {
-  if (!SHEETS_URL) {
+  if (!SHEETS_ENABLED) {
     console.log("Mock signup:", data);
     return { success: true };
   }
   try {
-    const res = await fetch(SHEETS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "signup", ...data }),
-    });
+    const res = await callSheetsApi({ action: "signup", ...data });
     return await res.json();
   } catch {
     return { success: false, error: "Network error. Please try again." };
@@ -37,7 +41,7 @@ export async function loginUser(data: {
   email: string;
   password: string;
 }): Promise<{ success: boolean; error?: string; user?: UserData }> {
-  if (!SHEETS_URL) {
+  if (!SHEETS_ENABLED) {
     console.log("Mock login:", data);
     return {
       success: true,
@@ -52,11 +56,7 @@ export async function loginUser(data: {
     };
   }
   try {
-    const res = await fetch(SHEETS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "login", ...data }),
-    });
+    const res = await callSheetsApi({ action: "login", ...data });
     return await res.json();
   } catch {
     return { success: false, error: "Network error. Please try again." };
