@@ -87,7 +87,7 @@ function NotebooksContent() {
     localStorage.setItem(`studyai_nb_${id}`, JSON.stringify({
       id, name: nbName, exam: "CSEC", subject: newSubject.trim() || "General",
       sources: [], resources: [], flashcards: [], quizzes: [], podcasts: [],
-      chatHistory: [{ role: "ai", text: "I'm your **AI Study Assistant**. Upload your materials or start chatting!", timestamp: new Date().toISOString() }],
+      chatHistory: [],
       folders: [], syllabusProgress: [], stats: { studyTime: 0, quizzesCompleted: 0, flashcardsReviewed: 0, podcastsListened: 0, topicsMastered: 0, overallMastery: 0 },
     }));
     setDialogOpen(false);
