@@ -2,105 +2,60 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
+import { NotebookProvider, useNotebook } from "@/components/notebook/notebook-context";
+import ResourceSidebar from "@/components/notebook/resource-sidebar";
+import FlashcardViewer from "@/components/notebook/flashcard-viewer";
+import QuizViewer from "@/components/notebook/quiz-viewer";
+import PodcastPlayer from "@/components/notebook/podcast-player";
+import { UploadProgress } from "@/components/notebook/upload-zone";
+import type { AiMode, Flashcard, Quiz, QuizQuestion, Podcast } from "@/components/notebook/types";
 import {
   ArrowLeft,
   Upload,
   FileText,
-  Video,
-  Image,
-  Link as LinkIcon,
   Bot,
   Send,
   Sparkles,
   Headphones,
   BrainCircuit,
   Lightbulb,
-  Plus,
   ChevronRight,
-  Check,
-  X,
-  Mic,
-  Pause,
-  Play,
   BookOpen,
-  Clock,
   MessageSquare,
-  GraduationCap,
-  ChevronDown,
-  File,
   Loader2,
+  X,
 } from "lucide-react";
 import { chatWithAI, generateFlashcards, generateQuiz, generatePodcastScript } from "@/lib/ai";
+import { aiModes } from "@/components/notebook/types";
 
-type Mode = "tutor" | "examiner" | "beginner" | "revision" | "homework" | "study-buddy";
-
-const modes: { id: Mode; label: string; icon: string }[] = [
-  { id: "tutor", label: "Tutor", icon: "👨‍🏫" },
-  { id: "examiner", label: "Examiner", icon: "📋" },
-  { id: "beginner", label: "Beginner", icon: "🌱" },
-  { id: "revision", label: "Revision", icon: "⚡" },
-  { id: "homework", label: "Homework", icon: "✏️" },
-  { id: "study-buddy", label: "Study Buddy", icon: "🤝" },
-];
-
-interface Source {
-  id: number;
-  name: string;
-  type: string;
-  pages?: number;
-  duration?: string;
-  selected: boolean;
-}
-
-const defaultSources: Source[] = [
-  { id: 1, name: "Cell Biology Notes.pdf", type: "pdf", pages: 12, selected: true },
-  { id: 2, name: "Photosynthesis Worksheet.pdf", type: "pdf", pages: 3, selected: true },
-  { id: 3, name: "YouTube - Cell Division", type: "youtube", duration: "14:32", selected: false },
-  { id: 4, name: "Textbook Ch.5 OCR", type: "image", pages: 8, selected: true },
-];
-
-export default function NotebookWorkspace() {
+function NotebookContent() {
   const params = useParams();
-  const router = useRouter();
-  const notebookId = params.id;
-  const [mode, setMode] = useState<Mode>("tutor");
+  const { notebook, activeView, setActiveView, aiMode, setAiMode, addChatMessage, addFlashcard, addQuiz, addPodcast, addResource } = useNotebook();
   const [message, setMessage] = useState("");
-  const [chatHistory, setChatHistory] = useState<{ role: "user" | "ai"; text: string }[]>([
-    {
-      role: "ai",
-      text: "I've read your uploaded documents. I'm in **Tutor mode**. Ask me anything about Cell Biology, Photosynthesis, or Cell Division — I'll explain based on your notes with citations.",
-    },
-  ]);
   const [loading, setLoading] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const [generating, setGenerating] = useState(false);
-  const [generatedItems, setGeneratedItems] = useState<{
-    icon: React.ElementType; label: string; badge: string;
-  }[]>([]);
 
   async function sendMessage() {
     if (!message.trim() || loading) return;
     const userMsg = message;
-    setChatHistory((prev) => [...prev, { role: "user", text: userMsg }]);
+    addChatMessage({ role: "user", text: userMsg, timestamp: new Date().toISOString() });
     setMessage("");
     setLoading(true);
 
     try {
-      const history = [...chatHistory, { role: "user" as const, text: userMsg }];
-      const response = await chatWithAI(history, mode);
-      setChatHistory((prev) => [...prev, { role: "ai", text: response }]);
+      const history = [...notebook.chatHistory, { role: "user" as const, text: userMsg }];
+      const response = await chatWithAI(history, aiMode);
+      addChatMessage({ role: "ai", text: response, timestamp: new Date().toISOString() });
     } catch {
-      setChatHistory((prev) => [...prev, { role: "ai", text: "Sorry, I encountered an error. Please try again." }]);
+      addChatMessage({ role: "ai", text: "Sorry, I encountered an error. Please try again.", timestamp: new Date().toISOString() });
     } finally {
       setLoading(false);
     }
@@ -108,236 +63,232 @@ export default function NotebookWorkspace() {
 
   async function handleGenerate(type: string) {
     setGenerating(true);
-    const subject = "CSEC Biology";
-    const sourceName = defaultSources.find((s) => s.selected)?.name || "Cell Biology Notes.pdf";
+    const subject = notebook.subject || "CSEC Biology";
+    const sourceName = notebook.sources.find((s) => s.status === "ready")?.name || "Notes";
 
     try {
       if (type === "flashcards") {
         const cards = await generateFlashcards("", sourceName, subject);
-        setGeneratedItems((prev) => [...prev, {
-          icon: Sparkles, label: `${subject} Flashcards`, badge: `${cards.length} cards`,
-        }]);
-        setChatHistory((prev) => [...prev, {
-          role: "ai",
-          text: `I generated **${cards.length} flashcards** for ${subject}:\n\n${cards.map((c, i) => `**${i + 1}. ${c.front}**\n${c.back}`).join("\n\n")}`,
-        }]);
-      } else if (type === "quiz") {
-        const quiz = await generateQuiz("", sourceName, subject);
-        setGeneratedItems((prev) => [...prev, {
-          icon: BrainCircuit, label: `${subject} Quiz`, badge: `${quiz.length} questions`,
-        }]);
-        setChatHistory((prev) => [...prev, {
-          role: "ai",
-          text: `I created a **${subject} quiz** with ${quiz.length} questions:\n\n${quiz.map((q, i) => `**Q${i + 1}.** ${q.question} (${q.marks} marks)`).join("\n")}\n\nType "Show answers" to check your responses!`,
-        }]);
-      } else if (type === "podcast") {
-        const podcast = await generatePodcastScript("", sourceName, subject);
-        if (podcast) {
-          const duration = podcast.chapters.length > 0
-            ? podcast.chapters[podcast.chapters.length - 1].time
-            : "8:00";
-          setGeneratedItems((prev) => [...prev, {
-            icon: Headphones, label: podcast.title, badge: duration,
-          }]);
-          setChatHistory((prev) => [...prev, {
-            role: "ai",
-            text: `I generated a podcast: **${podcast.title}** (${duration})\n\n**Chapters:**\n${podcast.chapters.map((ch) => `- ${ch.time} — ${ch.title}`).join("\n")}\n\n**Key Takeaways:**\n${podcast.keyTakeaways.map((k) => `- ${k}`).join("\n")}`,
-          }]);
+        for (const c of cards) {
+          addFlashcard({
+            id: Math.random().toString(36).slice(2, 9),
+            front: c.front, back: c.back,
+            confidence: 3, createdAt: new Date().toISOString(),
+          } as Flashcard);
         }
+        setActiveView({ type: "flashcard" });
+        addChatMessage({ role: "ai", text: `Generated **${cards.length} flashcards** for ${subject}. Open the Flashcards tab to study them.`, timestamp: new Date().toISOString() });
+      } else if (type === "quiz") {
+        const questions = await generateQuiz("", sourceName, subject);
+        const qId = Math.random().toString(36).slice(2, 9);
+        addQuiz({
+          id: qId, title: `${subject} Quiz`, sourceFileId: "",
+          questions: questions.map((q: { type: string; question: string; options?: string[]; correctAnswer: string; marks: number; explanation: string }, i: number) => ({
+            id: `q${i}`, type: q.type, question: q.question, options: q.options,
+            correctAnswer: q.correctAnswer, marks: q.marks, explanation: q.explanation,
+          }) as QuizQuestion),
+          completed: false, totalMarks: questions.reduce((s: number, q: { marks: number }) => s + q.marks, 0),
+          createdAt: new Date().toISOString(),
+        } as Quiz);
+        setActiveView({ type: "quiz" });
+        addChatMessage({ role: "ai", text: `Created a **${subject} quiz** with ${questions.length} questions. Open the Quiz tab to take it.`, timestamp: new Date().toISOString() });
+      } else if (type === "podcast") {
+        const script = await generatePodcastScript("", sourceName, subject);
+        if (script) {
+          addPodcast({
+            id: Math.random().toString(36).slice(2, 9),
+            title: script.title,
+            sourceFileId: "",
+            duration: script.chapters.length > 0 ? script.chapters[script.chapters.length - 1].time : "8:00",
+            transcript: script.transcript,
+            chapters: script.chapters,
+            keyTakeaways: script.keyTakeaways,
+            createdAt: new Date().toISOString(),
+          } as Podcast);
+          setActiveView({ type: "podcast" });
+          addChatMessage({ role: "ai", text: `Generated podcast: **${script.title}**. Open the Podcast tab to listen.`, timestamp: new Date().toISOString() });
+        }
+      } else if (type === "summary") {
+        const msg = await chatWithAI([{ role: "user", text: `Write a concise summary of ${subject} based on ${sourceName}` }], "revision");
+        addResource({ id: Math.random().toString(36).slice(2, 9), type: "summary", title: `${subject} Summary`, content: msg, sourceFileId: "", generatedAt: new Date().toISOString() });
+        addChatMessage({ role: "ai", text: `**Summary generated** for ${subject}:\n\n${msg}`, timestamp: new Date().toISOString() });
+      } else if (type === "study-guide") {
+        const msg = await chatWithAI([{ role: "user", text: `Create a study guide for ${subject} covering key topics, formulas, and exam tips.` }], "revision");
+        addResource({ id: Math.random().toString(36).slice(2, 9), type: "key-points", title: `${subject} Study Guide`, content: msg, sourceFileId: "", generatedAt: new Date().toISOString() });
+        addChatMessage({ role: "ai", text: `**Study guide created** for ${subject}:\n\n${msg}`, timestamp: new Date().toISOString() });
       } else {
-        setChatHistory((prev) => [...prev, {
-          role: "ai",
-          text: `I'll generate a **${type}** for ${subject} based on your materials. This feature will be fully powered by AI once you add your DeepSeek API key. For now, try generating flashcards, quizzes, or podcasts!`,
-        }]);
+        addChatMessage({ role: "ai", text: `I'll work on a **${type}** for ${subject}. Try flashcards, quizzes, or podcasts in the meantime!`, timestamp: new Date().toISOString() });
       }
     } catch {
-      setChatHistory((prev) => [...prev, {
-        role: "ai", text: "Sorry, I couldn't generate that right now. Please try again.",
-      }]);
+      addChatMessage({ role: "ai", text: "Sorry, I couldn't generate that right now. Please try again.", timestamp: new Date().toISOString() });
     } finally {
       setGenerating(false);
     }
   }
+
+  const uploadingFiles = notebook.sources.filter((s) => s.status === "uploading" || s.status === "processing");
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
       {/* Notebook top bar */}
       <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2.5">
         <div className="flex items-center gap-3">
-          <Link
-            href="/notebooks"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          >
+          <Link href="/notebooks" className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <Separator orientation="vertical" className="h-5" />
           <div>
-            <h1 className="text-sm font-semibold text-foreground">CSEC Biology</h1>
-            <p className="text-[11px] text-muted-foreground">4 sources · Last edited 2h ago</p>
+            <h1 className="text-sm font-semibold text-foreground">{notebook.name}</h1>
+            <p className="text-[11px] text-muted-foreground">{notebook.sources.length} sources · {notebook.stats.overallMastery}% mastery</p>
           </div>
         </div>
         <Badge variant="secondary" className="bg-green-500/15 text-green-400 text-[10px]">
           <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-400 inline-block" />
-          CSEC
+          {notebook.exam}
         </Badge>
       </div>
 
       {/* 3-panel workspace */}
       <div className="flex flex-1 overflow-hidden">
         {/* ─── Sources Panel (Left) ─── */}
-        <aside className="hidden w-64 shrink-0 border-r border-border bg-card lg:flex lg:flex-col">
-          <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-            <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider">Sources</h2>
-            <button className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-              <Upload className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <ResourceSidebar />
 
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            {defaultSources.map((s) => (
-              <div
-                key={s.id}
-                className="flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-muted/50 cursor-pointer"
-              >
-                <Checkbox
-                  checked={s.selected}
-                  className="border-muted-foreground/40 data-[state=checked]:bg-primary data-[state=checked]:border-primary h-3.5 w-3.5"
-                />
-                <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
-                  s.type === "pdf" ? "bg-red-500/10 text-red-400" :
-                  s.type === "youtube" ? "bg-red-500/10 text-red-400" :
-                  s.type === "image" ? "bg-blue-500/10 text-blue-400" :
-                  "bg-gray-500/10 text-gray-400"
-                }`}>
-                  {s.type === "pdf" ? <FileText className="h-3.5 w-3.5" /> :
-                   s.type === "youtube" ? <Video className="h-3.5 w-3.5" /> :
-                   <Image className="h-3.5 w-3.5" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-foreground truncate">{s.name}</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    {s.type === "youtube" ? s.duration : `${s.pages} pages`}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="border-t border-border p-3">
-            <div className="grid grid-cols-2 gap-1.5">
-              <button className="flex items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-                <Upload className="h-3 w-3" />
-                Upload
-              </button>
-              <button className="flex items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-                <LinkIcon className="h-3 w-3" />
-                Link
+        {/* ─── Center: Chat or Viewer ─── */}
+        {activeView.type === "flashcard" ? (
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2">
+              <h2 className="text-xs font-semibold text-foreground">Flashcards</h2>
+              <button onClick={() => setActiveView({ type: "chat" })} className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
-          </div>
-        </aside>
-
-        {/* ─── Chat Panel (Center) ─── */}
-        <div className="flex flex-1 flex-col">
-          {/* Mode selector */}
-          <div className="flex items-center gap-1 border-b border-border bg-card px-4 py-1.5 overflow-x-auto">
-            {modes.map((m) => (
-              <button
-                key={m.id}
-                onClick={() => setMode(m.id)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  mode === m.id
-                    ? "bg-primary/15 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <span>{m.icon}</span>
-                {m.label}
-              </button>
-            ))}
-            <div className="ml-auto flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500 mr-1" />
-                Sources: 3 active
-              </span>
+            <div className="flex-1 overflow-y-auto p-4">
+              <FlashcardViewer />
             </div>
           </div>
-
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {chatHistory.map((msg, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 }}
-                className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}
-              >
-                {msg.role === "ai" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
-                    <Bot className="h-4 w-4 text-primary" />
-                  </div>
-                )}
-                <div
-                  className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-tr-sm"
-                      : "bg-card border border-border/50 rounded-tl-sm"
+        ) : activeView.type === "quiz" ? (
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2">
+              <h2 className="text-xs font-semibold text-foreground">Quiz</h2>
+              <button onClick={() => setActiveView({ type: "chat" })} className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <QuizViewer />
+            </div>
+          </div>
+        ) : activeView.type === "podcast" ? (
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2">
+              <h2 className="text-xs font-semibold text-foreground">Podcast</h2>
+              <button onClick={() => setActiveView({ type: "chat" })} className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <PodcastPlayer />
+            </div>
+          </div>
+        ) : (
+          /* ─── Chat Panel (Center) ─── */
+          <div className="flex flex-1 flex-col">
+            {/* Mode selector */}
+            <div className="flex items-center gap-1 border-b border-border bg-card px-4 py-1.5 overflow-x-auto">
+              {aiModes.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setAiMode(m.id as AiMode)}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    aiMode === m.id
+                      ? "bg-primary/15 text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  {msg.text.split("\n").map((line, j) => (
-                    <p key={j}>{line}</p>
-                  ))}
+                  <span>{m.icon}</span>
+                  {m.label}
+                </button>
+              ))}
+              <div className="ml-auto flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500 mr-1" />
+                  Sources: {notebook.sources.filter((s) => s.status === "ready").length} active
+                </span>
+              </div>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {notebook.chatHistory.map((msg, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 }}
+                  className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}
+                >
                   {msg.role === "ai" && (
-                    <div className="mt-2 flex items-center gap-2 text-[10px] text-muted-foreground">
-                      <span className="flex items-center gap-1 cursor-pointer hover:text-primary transition-colors">
-                        <FileText className="h-3 w-3" />
-                        [1] Cell Biology Notes.pdf p.12
-                      </span>
-                      <span className="flex items-center gap-1 cursor-pointer hover:text-primary transition-colors">
-                        <FileText className="h-3 w-3" />
-                        [2] Textbook Ch.5 p.8
-                      </span>
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
+                      <Bot className="h-4 w-4 text-primary" />
                     </div>
                   )}
-                </div>
-                {msg.role === "user" && (
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                      AS
-                    </AvatarFallback>
-                  </Avatar>
-                )}
-              </motion.div>
-            ))}
-          </div>
+                  <div
+                    className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                      msg.role === "user"
+                        ? "bg-primary text-primary-foreground rounded-tr-sm"
+                        : "bg-card border border-border/50 rounded-tl-sm"
+                    }`}
+                  >
+                    {msg.text.split("\n").map((line, j) => (
+                      <p key={j}>{line}</p>
+                    ))}
+                    {msg.role === "ai" && msg.citations && msg.citations.length > 0 && (
+                      <div className="mt-2 flex items-center gap-2 text-[10px] text-muted-foreground">
+                        {msg.citations.map((c, k) => (
+                          <span key={k} className="flex items-center gap-1 cursor-pointer hover:text-primary transition-colors">
+                            <FileText className="h-3 w-3" /> [{k + 1}] {c.document}{c.page ? ` p.${c.page}` : ""}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {msg.role === "ai" && (!msg.citations || msg.citations.length === 0) && notebook.sources.length > 0 && (
+                      <div className="mt-2 flex items-center gap-2 text-[10px] text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <FileText className="h-3 w-3" />
+                          Sources: {notebook.sources.filter((s) => s.status === "ready").length} files
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  {msg.role === "user" && (
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-primary text-primary-foreground text-xs">AS</AvatarFallback>
+                    </Avatar>
+                  )}
+                </motion.div>
+              ))}
+              <div ref={chatEndRef} />
+            </div>
 
-          {/* Input bar */}
-          <div className="border-t border-border bg-card p-3">
-            <div className="flex items-end gap-2">
-              <div className="flex-1 relative">
-                <Input
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), sendMessage())}
-                  placeholder={`Ask about your sources in ${mode} mode...`}
-                  className="h-10 border-border/50 bg-background pr-10 text-sm"
-                />
-                <button className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
-                  <Plus className="h-4 w-4" />
-                </button>
+            {/* Input bar */}
+            <div className="border-t border-border bg-card p-3">
+              <div className="flex items-end gap-2">
+                <div className="flex-1 relative">
+                  <Input
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), sendMessage())}
+                    placeholder={`Ask about your sources in ${aiMode} mode...`}
+                    className="h-10 border-border/50 bg-background pr-10 text-sm"
+                  />
+                </div>
+                <Button onClick={sendMessage} size="icon" className="h-10 w-10 shrink-0" disabled={!message.trim() || loading}>
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
               </div>
-              <Button
-                onClick={sendMessage}
-                size="icon"
-                className="h-10 w-10 shrink-0"
-                disabled={!message.trim() || loading}
-              >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </Button>
             </div>
           </div>
-        </div>
+        )}
 
         {/* ─── Studio Panel (Right) ─── */}
         <aside className="hidden w-72 shrink-0 border-l border-border bg-card lg:flex lg:flex-col">
@@ -357,15 +308,17 @@ export default function NotebookWorkspace() {
 
             <Separator className="my-3" />
 
+            {/* Upload progress */}
+            <UploadProgress files={uploadingFiles} />
+
+            {/* Generated stats */}
             <div className="space-y-1">
-              <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-1">Generated</p>
-              {generatedItems.length === 0 ? (
-                <p className="text-[10px] text-muted-foreground px-2 py-3 text-center">Click a tile above to generate content</p>
-              ) : (
-                generatedItems.map((item, i) => (
-                  <OutputItem key={i} icon={item.icon} label={item.label} badge={item.badge} />
-                ))
-              )}
+              <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-1">Content</p>
+              <div className="px-2 space-y-1">
+                <StatRow icon={Sparkles} label="Flashcards" count={notebook.flashcards.length} onClick={() => setActiveView({ type: "flashcard" })} />
+                <StatRow icon={BrainCircuit} label="Quizzes" count={notebook.quizzes.length} onClick={() => setActiveView({ type: "quiz" })} />
+                <StatRow icon={Headphones} label="Podcasts" count={notebook.podcasts.length} onClick={() => setActiveView({ type: "podcast" })} />
+              </div>
             </div>
           </div>
 
@@ -373,13 +326,22 @@ export default function NotebookWorkspace() {
             <div className="border-t border-border p-3">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin text-primary" />
-                Generating...
+                Generating with AI...
               </div>
             </div>
           )}
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function NotebookWorkspace() {
+  const params = useParams();
+  return (
+    <NotebookProvider id={params.id as string} name="CSEC Biology">
+      <NotebookContent />
+    </NotebookProvider>
   );
 }
 
@@ -396,19 +358,15 @@ function StudioTile({ icon: Icon, label, color, bg, onClick }: {
   );
 }
 
-function OutputItem({ icon: Icon, label, badge }: {
-  icon: React.ElementType; label: string; badge?: string;
+function StatRow({ icon: Icon, label, count, onClick }: {
+  icon: React.ElementType; label: string; count: number; onClick: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-muted/30 cursor-pointer">
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10">
-        <Icon className="h-3.5 w-3.5 text-primary" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-xs text-foreground truncate">{label}</p>
-        {badge && <p className="text-[10px] text-muted-foreground">{badge}</p>}
-      </div>
-      <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
-    </div>
+    <button onClick={onClick} className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-xs text-foreground/70 hover:bg-muted/30 transition-colors">
+      <Icon className="h-3 w-3 text-primary" />
+      <span className="flex-1 text-left">{label}</span>
+      <span className="text-[10px] text-muted-foreground">{count}</span>
+      <ChevronRight className="h-2.5 w-2.5 text-muted-foreground" />
+    </button>
   );
 }
