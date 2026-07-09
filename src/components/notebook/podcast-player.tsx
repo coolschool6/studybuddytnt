@@ -6,15 +6,40 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useNotebook } from "./notebook-context";
-import { Headphones, Play, Pause, Download, ChevronRight, Clock, MessageSquare, Sparkles, ListChecks } from "lucide-react";
+import { generatePodcastScript } from "@/lib/ai";
+import { Headphones, Play, Pause, Download, ChevronRight, Clock, MessageSquare, Sparkles, ListChecks, Loader2 } from "lucide-react";
 
 export default function PodcastPlayer() {
   const { notebook, addPodcast } = useNotebook();
   const [selectedPodcast, setSelectedPodcast] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [generating, setGenerating] = useState(false);
 
   const podcasts = notebook.podcasts;
+
+  async function handleGenerate() {
+    setGenerating(true);
+    try {
+      const source = notebook.sources[0];
+      const content = source?.content || `Overview of ${notebook.subject}`;
+      const result = await generatePodcastScript(content, source?.name || "Notes", notebook.subject);
+      if (result) {
+        addPodcast({
+          id: Date.now().toString(),
+          title: result.title,
+          sourceFileId: source?.id || "s1",
+          duration: result.chapters.length > 1 ? `${result.chapters.length * 2}:00` : "5:00",
+          transcript: result.transcript,
+          chapters: result.chapters,
+          keyTakeaways: result.keyTakeaways,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   if (podcasts.length === 0) {
     return (
@@ -23,8 +48,9 @@ export default function PodcastPlayer() {
           <Headphones className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-foreground font-medium">No podcasts yet</p>
           <p className="text-xs text-muted-foreground mt-1">Generate audio overviews from your materials</p>
-          <Button size="sm" className="mt-4 gap-1.5 text-xs" disabled>
-            <Sparkles className="h-3 w-3" /> Generate Podcast
+          <Button size="sm" className="mt-4 gap-1.5 text-xs" onClick={handleGenerate} disabled={generating}>
+            {generating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+            {generating ? "Generating..." : "Generate Podcast"}
           </Button>
         </div>
       </div>

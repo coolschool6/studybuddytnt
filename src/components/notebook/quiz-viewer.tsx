@@ -7,15 +7,47 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useNotebook } from "./notebook-context";
-import { BrainCircuit, CheckCircle2, XCircle, ChevronRight, ChevronLeft, BarChart3, Sparkles } from "lucide-react";
+import { generateQuiz } from "@/lib/ai";
+import { BrainCircuit, CheckCircle2, XCircle, ChevronRight, ChevronLeft, BarChart3, Sparkles, Loader2 } from "lucide-react";
 
 export default function QuizViewer() {
   const { notebook, answerQuizQuestion, addQuiz } = useNotebook();
   const [selectedQuiz, setSelectedQuiz] = useState<string | null>(null);
   const [currentQ, setCurrentQ] = useState(0);
   const [showResults, setShowResults] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   const quizzes = notebook.quizzes;
+
+  async function handleGenerate() {
+    setGenerating(true);
+    try {
+      const source = notebook.sources[0];
+      const content = source?.content || `Key topics in ${notebook.subject}`;
+      const result = await generateQuiz(content, source?.name || "Notes", notebook.subject, 4);
+      if (result.length) {
+        addQuiz({
+          id: Date.now().toString(),
+          title: `${notebook.subject} Quiz`,
+          sourceFileId: source?.id || "s1",
+          questions: result.map((q, i) => ({
+            id: `q${i}_${Date.now()}`,
+            type: q.type,
+            question: q.question,
+            options: q.options,
+            correctAnswer: q.correctAnswer,
+            marks: q.marks,
+            explanation: q.explanation,
+          })),
+          completed: false,
+          totalMarks: result.reduce((s, q) => s + q.marks, 0),
+          createdAt: new Date().toISOString(),
+        });
+      }
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   if (quizzes.length === 0) {
     return (
@@ -24,8 +56,9 @@ export default function QuizViewer() {
           <BrainCircuit className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-foreground font-medium">No quizzes yet</p>
           <p className="text-xs text-muted-foreground mt-1">Generate quizzes from your uploaded materials</p>
-          <Button size="sm" className="mt-4 gap-1.5 text-xs" disabled>
-            <Sparkles className="h-3 w-3" /> Generate Quiz
+          <Button size="sm" className="mt-4 gap-1.5 text-xs" onClick={handleGenerate} disabled={generating}>
+            {generating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+            {generating ? "Generating..." : "Generate Quiz"}
           </Button>
         </div>
       </div>

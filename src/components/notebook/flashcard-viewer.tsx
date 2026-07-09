@@ -1,21 +1,38 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useNotebook } from "./notebook-context";
-import { Sparkles, RotateCcw, ThumbsUp, ThumbsDown, ChevronLeft, ChevronRight, Shuffle, BarChart3 } from "lucide-react";
+import { generateFlashcards } from "@/lib/ai";
+import { Sparkles, RotateCcw, ThumbsUp, ThumbsDown, ChevronLeft, ChevronRight, Shuffle, BarChart3, Loader2 } from "lucide-react";
 
 export default function FlashcardViewer() {
   const { notebook, updateFlashcardConfidence, addFlashcard } = useNotebook();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [mode, setMode] = useState<"study" | "overview">("study");
+  const [generating, setGenerating] = useState(false);
 
   const cards = notebook.flashcards;
   const current = cards[index];
+
+  async function handleGenerate() {
+    setGenerating(true);
+    try {
+      const source = notebook.sources[0];
+      const content = source?.content || `Key concepts for ${notebook.subject}`;
+      const result = await generateFlashcards(content, source?.name || "Notes", notebook.subject, 5);
+      result.forEach((c) => addFlashcard({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        front: c.front, back: c.back, confidence: 0, createdAt: new Date().toISOString(),
+      }));
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   if (cards.length === 0) {
     return (
@@ -24,8 +41,9 @@ export default function FlashcardViewer() {
           <Sparkles className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-foreground font-medium">No flashcards yet</p>
           <p className="text-xs text-muted-foreground mt-1">Generate flashcards from your uploaded materials</p>
-          <Button size="sm" className="mt-4 gap-1.5 text-xs" disabled>
-            <Sparkles className="h-3 w-3" /> Generate from Notes
+          <Button size="sm" className="mt-4 gap-1.5 text-xs" onClick={handleGenerate} disabled={generating}>
+            {generating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+            {generating ? "Generating..." : "Generate from Notes"}
           </Button>
         </div>
       </div>
